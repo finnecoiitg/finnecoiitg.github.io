@@ -74,6 +74,21 @@ const arts = {
     const y = own * (1 - m) + all * m, q = sqrt(max(0, 1 - y * y)), x = cos(a) * (1 - m) + cos(A) * m, z = sin(a) * (1 - m) + sin(A) * m, l = sqrt(x * x + z * z) || 1, nx = (x / l) * q, nz = (z / l) * q, R = 2.9 + 1.2 * m
     bar(nx * R + (b ? 1 : -1) * 3.7 * (1 - m), y * R + 5, nz * R, 0.52 + 0.1 * m, 0.52 + 0.1 * m, 0.52, b ? 0 : 1, b, 0, 0, atan2(nx, nz), -asin(y))
   },
+  // Low tiles that ripple under the partners' symbols.
+  floor: (i, t) => { const c = i % 21, r = floor(i / 21), x = (c - 10) * 1.7, z = (r - 5.5) * 1.7, h = 0.2 + 0.55 * (1 + sin(sqrt(x * x + z * z) * 0.62 - t * 1.1)); bar(x, h / 2, z, 1.5, h, 1.5, 0.05, hash(i, 2) > 0.93 ? 0.75 : 0) },
+  // Three that sit behind text: rivers, a wide ring, and rising columns.
+  stream: (i, t) => {
+    const r = i % 6, p = (floor(i / 6) / 42 + t * (0.006 + r * 0.0014) + hash(r) + 0.012 * hash(i)) % 1, x = (p - 0.5) * 46, y = -0.5 + r * 3 + 1.5 * sin(x * 0.2 + r * 1.7 + t * 0.22)
+    bar(x, y, (hash(i, 3) - 0.5) * 9, 0.75, 0.16, 0.5, r % 3 === 1 ? 0 : 0.75, r % 3 === 1 ? 1 : 0, 0.3 * cos(x * 0.2 + r * 1.7 + t * 0.22))
+  },
+  orbit: (i, t) => {
+    const r = i % 3, a = (floor(i / 3) / 84) * PI * 2 + t * (0.05 - r * 0.016), R = 11.5 + r * 2.6 + 0.5 * sin(a * 5 + t * 0.5), s = 0.34 + 0.4 * hash(i, 1)
+    bar(cos(a) * R * 1.35, 6.5 + sin(a) * R * 0.78, sin(a * 2 + r) * 3, s, s * 1.7, s, r === 1 ? 0 : 0.75, r === 1 ? 1 : 0, 0.5, 0.5, a + t * 0.2)
+  },
+  columns: (i, t) => {
+    const p = (hash(i, 1) + t * (0.012 + 0.018 * hash(i, 2))) % 1, h = 0.5 + 2.4 * hash(i, 4), g = hash(i, 6) > 0.7, s = smooth(0, 0.12, p) * smooth(0, 0.12, 1 - p)
+    bar((((i * 0.618) % 1) - 0.5) * 44, -6 + p * 25, (hash(i, 5) - 0.5) * 14, 0.3 * s, h * s, 0.3 * s, g ? 0 : 0.75, g ? 1 : 0, 0.5)
+  },
   // Something growing.
   rise: (i, t) => { if (i > 69) return none(i); const c = i % 14, r = floor(i / 14), h = 0.35 + (c / 13) ** 2.1 * 7.4 * (0.62 + 0.38 * hash(c, r + 2)) * (0.94 + 0.06 * sin(t + c * 0.8 + r)), g = c > 11 || hash(c, r) > 0.86; bar((c - 6.5) * 1.5, h / 2, (r - 2) * 1.75, 1.08, h, 1.2, g ? 0 : 1, g ? 1 : 0) },
 }
@@ -81,30 +96,33 @@ export const setDay = (d) => { open = d }
 
 const HEAD = '#version 300 es\nprecision highp float;'
 const VS = `${HEAD}
-in vec3 n; in vec3 c; in vec3 at; in vec3 size; in vec4 st; in vec2 col; uniform mat4 m; uniform vec2 shift; uniform float ty, flip; out vec3 N, P; out vec2 C; out float hide;
+in vec3 n; in vec3 c; in vec3 at; in vec3 size; in vec4 st; in vec2 col; uniform mat4 m; uniform vec2 shift; uniform float ty, flip; out vec3 N, P; out vec4 B; out float hide;
 void main(){ float r=min(.13,min(size.x,min(size.y,size.z))*.46); vec3 p=c*(size*.5-r)+n*r; float s=p.y>0.?st.x:st.y; p.y+=s*p.x; vec3 q=normalize(vec3(n.x-s*n.y,n.y,n.z));
  float a=st.w,b=st.z; mat3 X=mat3(1,0,0,0,cos(a),sin(a),0,-sin(a),cos(a)), Y=mat3(cos(b),0,-sin(b),0,1,0,sin(b),0,cos(b)); p=Y*X*p+at; q=Y*X*q;
- hide=size.x; if(flip>.5){p.y=-p.y-.06;q.y=-q.y;} N=q; P=p; C=col; gl_Position=m*vec4(p.x,p.y-ty,p.z,1.); gl_Position.xy+=shift*gl_Position.w; }`
+ hide=size.x; if(flip>.5){p.y=-p.y-.06;q.y=-q.y;} N=q; P=p; B=vec4(vec3(.028,.036,.031)+vec3(.86,.89,.85)*col.x+vec3(.17,.56,.13)*col.y,.21*col.y); gl_Position=m*vec4(p.x,p.y-ty,p.z,1.); gl_Position.xy+=shift*gl_Position.w; }`
+const MESH = `${HEAD}
+in vec3 p, n, c; uniform mat4 m; uniform mat3 rot; uniform vec3 pos, size; uniform vec2 shift; uniform float ty, flip; out vec3 N, P; out vec4 B; out float hide;
+void main(){ vec3 q=rot*(p*size)+pos; N=normalize(rot*(n/size)); hide=size.x; if(flip>.5){q.y=-q.y-.06;N.y=-N.y;} P=q; B=vec4(c,.12); gl_Position=m*vec4(q.x,q.y-ty,q.z,1.); gl_Position.xy+=shift*gl_Position.w; }`
 const FS = `${HEAD}
-in vec3 N,P; in vec2 C; in float hide; uniform vec3 eye, key; uniform float flip; out vec4 o;
+in vec3 N,P; in vec4 B; in float hide; uniform vec3 eye, key, hand; uniform float flip; out vec4 o;
 vec3 room(vec3 r){ float top=smoothstep(.15,.9,r.y), strip=smoothstep(.2,.02,abs(r.x*.9+r.z*.25+.42))*smoothstep(-.35,.3,r.y), side=pow(max(0.,r.x*.8+.2),3.); return vec3(.03,.04,.034)+vec3(.95,1.,.94)*(top*.75+strip*.95)+vec3(.35,.85,.35)*side*.38; }
 void main(){ if(hide<.02) discard; vec3 n=normalize(N), v=normalize(eye-P); if(flip>.5) v=normalize(vec3(eye.x,-eye.y,eye.z)*vec3(1,1,1)-P);
- vec3 base=vec3(.028,.036,.031)+vec3(.86,.89,.85)*C.x+vec3(.17,.56,.13)*C.y; vec3 nn=flip>.5?vec3(n.x,-n.y,n.z):n, vv=flip>.5?vec3(v.x,-v.y,v.z):v;
+ vec3 base=B.rgb, nn=flip>.5?vec3(n.x,-n.y,n.z):n, vv=flip>.5?vec3(v.x,-v.y,v.z):v;
  float d=dot(nn,key)*.5+.5; vec3 c=base*(.045+1.75*d*d*d+.22*max(0.,nn.y)); c+=base*vec3(.2,.75,.3)*.30*pow(max(0.,nn.x),1.5); c+=vec3(1.,1.,.95)*pow(max(0.,dot(nn,normalize(key+vv))),70.)*.55;
- float f=.10+.75*pow(1.-max(0.,dot(nn,vv)),4.); c+=room(reflect(-vv,nn))*f*(.55+.45*max(C.x,C.y)); c+=vec3(.08,.40,.06)*C.y*.30;
+ float f=.10+.75*pow(1.-max(0.,dot(nn,vv)),4.); c+=room(reflect(-vv,nn))*f*(.55+.45*max(base.r,max(base.g,base.b))); c+=base*B.a; vec3 to=hand-vec3(P.x,flip>.5?-P.y:P.y,P.z); c+=(base+.05)*vec3(.55,1.,.5)*(.35+.65*max(0.,dot(nn,normalize(to))))*1.5*exp(-dot(to,to)*.05);
  float h=flip>.5?-P.y:P.y; c*=mix(.52,1.,smoothstep(0.,1.9,h)); c=1.-exp(-c*1.75);
- float a=1.-smoothstep(12.,24.,length(P.xz)); if(flip>.5) a*=.30*exp(-h*.34); o=vec4(c*a,a); }`
+ float a=1.-smoothstep(14.,24.,length(P.xz)); if(flip>.5) a*=.30*exp(-h*.34); o=vec4(c*a,a); }`
 const QUAD = `${HEAD}
 out vec2 uv; void main(){ uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(uv*2.-1.,0,1); }`
 const BLUR = `${HEAD}
 in vec2 uv; uniform sampler2D a; uniform vec2 dir, part; out vec4 o;
 void main(){ vec2 lim=part-abs(dir); vec4 s=vec4(0); float w[5]=float[5](.227,.1946,.1216,.054,.0162); for(int i=-4;i<5;i++) s+=texture(a,clamp(uv*part+dir*float(i),vec2(0),part))*w[abs(i)]; o=s; }`
 const MIX = `${HEAD}
-in vec2 uv; uniform sampler2D a, b; uniform vec2 part, lamp, text; uniform float dim, asp; out vec4 o;
+in vec2 uv; uniform sampler2D a, b; uniform vec2 part, lamp, text; uniform float dim, soft, asp; out vec4 o;
 void main(){ vec4 s=texture(a,uv*part), g=texture(b,uv*part); vec2 q=(uv-lamp)*vec2(asp,1.); vec3 bg=mix(vec3(.026,.037,.030),vec3(.072,.122,.085),exp(-dot(q,q)*2.6));
- float clear=(1.-text.x*.85*(1.-smoothstep(.2,.5,uv.x)))*(1.-text.y*.9*(1.-smoothstep(.34,.56,uv.y))); s*=clear; g*=clear; vec4 c=mix(s,g,smoothstep(0.,.55,dim)); vec3 r=bg*(1.-c.a)+c.rgb+g.rgb*g.rgb*.34*(1.-dim); r=mix(r,bg*.62+r*.2,dim); r+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/160.; o=vec4(r,1); }`
+ float clear=(1.-text.x*.85*(1.-smoothstep(.2,.5,uv.x)))*(1.-text.y*.9*(1.-smoothstep(.34,.56,uv.y))); s*=clear; g*=clear; vec4 c=mix(s,g,soft); vec3 r=bg*(1.-c.a)+c.rgb+g.rgb*g.rgb*.34*(1.-dim); r=mix(r,bg*.6+r*.24,dim); r+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/160.; o=vec4(r,1); }`
 
-let gl, P = {}, vao, blank, buf, tris = 0, ms, depth, fb = {}, tex = {}, W = 0, H = 0, w = 0, h = 0, dpr = min(devicePixelRatio, 1.5)
+let gl, P = {}, logos = null, logoVao, vao, blank, buf, tris = 0, ms, depth, fb = {}, tex = {}, W = 0, H = 0, w = 0, h = 0, dpr = min(devicePixelRatio, 1.5)
 function program(vs, fs, names) {
   const p = gl.createProgram(), u = {}
   for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); gl.attachShader(p, q) }
@@ -114,7 +132,7 @@ function program(vs, fs, names) {
 function init() {
   gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' })
   if (!gl) return
-  P = { bars: program(VS, FS, 'm shift ty flip eye key'), blur: program(QUAD, BLUR, 'a dir part'), mix: program(QUAD, MIX, 'a b part lamp text dim asp') }
+  P = { bars: program(VS, FS, 'm shift ty flip eye key hand'), mesh: program(MESH, FS, 'm shift ty flip eye key hand rot pos size'), blur: program(QUAD, BLUR, 'a dir part'), mix: program(QUAD, MIX, 'a b part lamp text dim soft asp') }
   // A box with rounded edges: each point knows its corner and its direction, so the rounding never stretches.
   const pts = [], idx = [], g = [[-1, -1], [-1, -0.5], [-1, 0], [1, 0], [1, 0.5], [1, 1]]
   for (let axis = 0; axis < 3; axis++) for (const side of [-1, 1]) {
@@ -145,15 +163,20 @@ function size() {
 }
 
 const FOV = tan(0.28)
-function draw(data, c, vw, vh, dim) {
+function draw(data, c, vw, vh, dim, soft = 0, symbols = false) {
   const cy = cos(c.yaw), sy = sin(c.yaw), cp = cos(c.pitch), sp = sin(c.pitch), f = 1 / FOV, fx = (f * vh) / vw, bx = sy * cp, bz = cy * cp, near = 4, far = 140, A = (far + near) / (near - far), B = (2 * far * near) / (near - far)
   gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data)
   gl.bindFramebuffer(gl.FRAMEBUFFER, fb.ms); gl.viewport(0, 0, vw, vh); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-  gl.useProgram(P.bars.p); gl.bindVertexArray(vao); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-  const u = P.bars.u, kx = -0.45 + light.x * 0.5, ky = 0.75, kz = 0.55 + light.y * 0.2, kl = sqrt(kx * kx + ky * ky + kz * kz)
-  gl.uniformMatrix4fv(u.m, false, [fx * cy, -f * sy * sp, A * bx, -bx, 0, f * cp, A * sp, -sp, -fx * sy, -f * cy * sp, A * bz, -bz, 0, 0, -A * c.dist + B, c.dist])
-  gl.uniform2f(u.shift, c.x, c.y); gl.uniform1f(u.ty, c.ty); gl.uniform3f(u.eye, bx * c.dist, sp * c.dist + c.ty, bz * c.dist); gl.uniform3f(u.key, kx / kl, ky / kl, kz / kl)
-  for (const m of [1, 0]) { gl.uniform1f(u.flip, m); gl.drawElementsInstanced(gl.TRIANGLES, tris, gl.UNSIGNED_SHORT, 0, MAX) }
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+  const kx = -0.45 + light.x * 0.5, ky = 0.75, kz = 0.55 + light.y * 0.2, kl = sqrt(kx * kx + ky * ky + kz * kz)
+  const m4 = [fx * cy, -f * sy * sp, A * bx, -bx, 0, f * cp, A * sp, -sp, -fx * sy, -f * cy * sp, A * bz, -bz, 0, 0, -A * c.dist + B, c.dist]
+  const use = ({ p, u }, v) => { gl.useProgram(p); gl.bindVertexArray(v); gl.uniformMatrix4fv(u.m, false, m4); gl.uniform2f(u.shift, c.x, c.y); gl.uniform1f(u.ty, c.ty); gl.uniform3f(u.eye, bx * c.dist, sp * c.dist + c.ty, bz * c.dist); gl.uniform3f(u.key, kx / kl, ky / kl, kz / kl); gl.uniform3f(u.hand, ...(symbols ? hand : [0, 0, 99])) }
+  for (const m of [1, 0]) {
+    use(P.bars, vao); gl.uniform1f(P.bars.u.flip, m); gl.drawElementsInstanced(gl.TRIANGLES, tris, gl.UNSIGNED_SHORT, 0, MAX)
+    if (!symbols || !logos || !logos.some((q) => q.on > 0.01)) continue
+    const u = P.mesh.u; use(P.mesh, logoVao); gl.uniform1f(u.flip, m)
+    for (const q of logos) { if (q.on <= 0.01) continue; const a = cos(q.ry), b = sin(q.ry), e = cos(q.rx), f = sin(q.rx); gl.uniformMatrix3fv(u.rot, false, [a, 0, -b, b * f, e, a * f, b * e, -f, a * e]); gl.uniform3f(u.pos, q.x, q.y, q.z); gl.uniform3f(u.size, q.s, q.s, q.s); gl.drawElements(gl.TRIANGLES, q.count, gl.UNSIGNED_SHORT, q.start * 2) }
+  }
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindVertexArray(blank)
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb.a); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST)
   gl.useProgram(P.blur.p); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(P.blur.u.a, 0); gl.uniform2f(P.blur.u.part, vw / w, vh / h); gl.viewport(0, 0, vw >> 2, vh >> 2)
@@ -161,13 +184,13 @@ function draw(data, c, vw, vh, dim) {
   for (const [from, to, dx, dy] of [['a', 'b', 1, 0], ['b', 'c', 0, 1], ['c', 'b', 2.6, 0], ['b', 'c', 0, 2.6], ['c', 'b', 5, 0], ['b', 'c', 0, 5]]) { gl.bindFramebuffer(gl.FRAMEBUFFER, fb[to]); gl.bindTexture(gl.TEXTURE_2D, tex[from]); gl.uniform2f(P.blur.u.dir, dx * px, dy * py); gl.drawArrays(gl.TRIANGLES, 0, 3) }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, vw, vh); gl.useProgram(P.mix.p); const q = P.mix.u
   gl.bindTexture(gl.TEXTURE_2D, tex.a); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.c); gl.activeTexture(gl.TEXTURE0)
-  gl.uniform1i(q.a, 0); gl.uniform1i(q.b, 1); gl.uniform2f(q.part, vw / w, vh / h); gl.uniform2f(q.lamp, 0.5 + c.x / 2, 0.55 + c.y / 2); gl.uniform2f(q.text, min(1, c.x / 0.36), min(1, c.y / 0.44)); gl.uniform1f(q.dim, dim); // bars fade out where the words are
+  gl.uniform1i(q.a, 0); gl.uniform1i(q.b, 1); gl.uniform2f(q.part, vw / w, vh / h); gl.uniform2f(q.lamp, 0.5 + c.x / 2, 0.55 + c.y / 2); gl.uniform2f(q.text, min(1, c.x / 0.36), min(1, c.y / 0.44)); gl.uniform1f(q.dim, dim); gl.uniform1f(q.soft, soft); // bars fade out where the words are
   gl.uniform1f(q.asp, vw / vh); gl.drawArrays(gl.TRIANGLES, 0, 3)
 }
 
 // Bars leave one after another, rise a little on the way and settle.
 const now = new Float32Array(MAX * F), from = new Float32Array(MAX * F), goal = new Float32Array(MAX * F), spare = new Float32Array(MAX * F)
-const cam = { pitch: 0.1, yaw: -0.4, dist: 40, x: 0, y: 0, ty: 5.6 }, sway = { yaw: 0, pitch: 0 }, light = { x: 0, y: 0 }, mouse = { x: 0, y: 0 }, look = { dim: 0, turn: 0, turnTo: 0 }
+const cam = { pitch: 0.1, yaw: -0.4, dist: 40, x: 0, y: 0, ty: 5.6 }, sway = { yaw: 0, pitch: 0 }, light = { x: 0, y: 0 }, mouse = { x: 0, y: 0 }, pointer = { x: 0, y: 0, on: false }, look = { dim: 0, dimTo: 0, turn: 0, turnTo: 0, lift: 0, liftTo: 0, kick: 0 }
 let art = 'logo', since = 9, time = 2, prev = 0
 const fill = (data, name, t) => { o = data; for (let i = 0; i < MAX; i++) { k = i * F; arts[name](i, t) } }
 function step(dt) {
@@ -178,6 +201,89 @@ function step(dt) {
     for (let j = 0; j < F; j++) now[n + j] = from[n + j] + (goal[n + j] - from[n + j]) * e
     now[n + 1] += up * (0.8 + hash(i, 3) * 1.8); now[n + 2] += up * (hash(i, 5) - 0.5) * 5; now[n + 8] += up * (hash(i, 9) - 0.5) * 2.2
   }
+}
+
+// Everything answers the pointer. Bars near it slide aside, lift towards you and light up. A click sends a ring outwards.
+const seen = new Float32Array(MAX * F), near = new Float32Array(MAX), hand = [0, 0, 99], rings = []
+function touch(dt, c) {
+  const cy = cos(c.yaw), sy = sin(c.yaw), cp = cos(c.pitch), sp = sin(c.pitch), asp = W / H, right = [cy, 0, -sy], up = [-sy * sp, cp, -cy * sp], back = [sy * cp, sp, cy * cp]
+  const mx = pointer.x, my = pointer.y, e = 1 - exp(-dt * 6), rx = (mx - c.x) * c.dist * FOV * asp, ry = (my - c.y) * c.dist * FOV
+  for (let j = 0; j < 3; j++) { const goal = right[j] * rx + up[j] * ry + back[j] * 3 + (j === 1 ? c.ty : 0) + (pointer.on ? 0 : back[j] * 60); hand[j] += (goal - hand[j]) * (1 - exp(-dt * 9)) }
+  while (rings.length && time - rings[0].t > 2.4) rings.shift()
+  seen.set(now)
+  const small = art === 'logo' ? 0.4 : 1
+  for (let i = 0; i < MAX; i++) {
+    const n = i * F, x = now[n], y = now[n + 1] - c.ty, z = now[n + 2], w = c.dist - (x * back[0] + y * back[1] + z * back[2]), dx = ((x * right[0] + y * right[1] + z * right[2]) / (w * FOV) + c.x * asp) - mx * asp, dy = (x * up[0] + y * up[1] + z * up[2]) / (w * FOV) + c.y - my, d = sqrt(dx * dx + dy * dy) || 1
+    near[i] += ((pointer.on ? exp(-d * d / 0.075) : 0) - near[i]) * e
+    let wave = 0; for (const r of rings) { const a = time - r.t, q = sqrt((dx + (mx - r.x) * asp) ** 2 + (dy + my - r.y) ** 2) - a * 1.5; wave += exp(-q * q * 40) * (1 - a / 2.4) }
+    const v = near[i], k1 = small * min(1, 1.3 / max(0.5, now[n + 3])), away = v * 1.15 * k1, f = v * 1.7 * k1 + wave * 1.5 * k1
+    for (let j = 0; j < 3; j++) seen[n + j] += (right[j] * dx / d + up[j] * dy / d) * away + back[j] * f
+    seen[n + 1] += look.kick * (0.35 + hash(i, 11)) * k1
+    seen[n + 8] += v * 0.55 * k1 * (dx > 0 ? 1 : -1); const g = min(1, v * 0.85 + wave * 0.7) * (art === 'logo' ? 0.5 : 1); seen[n + 11] += (max(1, now[n + 11]) - now[n + 11]) * g; seen[n + 10] *= 1 - g * 0.9
+  }
+}
+
+// The partners' symbols, as solid objects that float.
+const ORDER = ['jane', 'optiver', 'qrt', 'upstox', 'aqua', 'finshots', 'sapiens', 'iitb', 'qatc']
+const sets = {
+  floor: [[-3.9, 7.9, 0, 5.4], [4.1, 8.9, -1, 4.9], [0.8, 3.7, 2.6, 3.2]],
+  partners: () => phone() ? ORDER.map((_, i) => [((i % 3) - 1) * 6.3, 23.5 - floor(i / 3) * 8, 0, [3.6, 3.4, 3.7, 4.8, 3.5, 3.5, 3.9, 3.9, 4.8][i]])
+    : [[-13.6, 14.6, 0, 4], [-6.8, 15, -1, 3.8], [0, 14.6, 0.6, 4.1], [6.8, 15, -1, 5.4], [13.6, 14.6, 0, 3.8], [-10.2, 8, 0, 3.7], [-3.4, 7.7, 0, 4], [3.4, 8, 0, 4], [10.2, 7.7, 0, 5.4]],
+}
+arts.partners = arts.floor
+let asked = false
+async function loadLogos() {
+  if (asked || !gl) return; asked = true
+  const shapes = (await import('./shapes.js')).default, V = [], I = [], list = []
+  for (const name of ORDER) {
+    const L = shapes[name], start = I.length, D = L.h < 900 ? 0.1 : 0.2, tilt = 0.012 // word-shaped logos stay thin so they read clearly
+    for (const l of L.layers) {
+      const n = l.p.length / 2, z0 = (l.z[0] - 0.5) * D, z1 = (l.z[1] - 0.5) * D, col = (i) => (l.c.length === 3 ? l.c : l.c.slice(i * 3, i * 3 + 3)).map((q) => q / 255), px = (i) => l.p[i * 2] / 2000, py = (i) => l.p[i * 2 + 1] / 2000
+      const nx = new Float32Array(n), ny = new Float32Array(n); let s = 0
+      const edges = []
+      for (const len of l.r) { for (let i = 0; i < len; i++) { const a = s + i, b = s + ((i + 1) % len), ex = px(b) - px(a), ey = py(b) - py(a), q = sqrt(ex * ex + ey * ey) || 1; edges.push([a, b, ey / q, -ex / q]) } s += len }
+      // which side is out: outer rings and holes turn opposite ways, so one test on the first ring is enough
+      let area = 0; for (let i = 0; i < l.r[0]; i++) { const b = (i + 1) % l.r[0]; area += px(i) * py(b) - px(b) * py(i) } const sg = area > 0 ? 1 : -1
+      for (const g of edges) { g[2] *= sg; g[3] *= sg; for (const i of [g[0], g[1]]) { nx[i] += g[2]; ny[i] += g[3] } }
+      for (let i = 0; i < n; i++) { const q = sqrt(nx[i] ** 2 + ny[i] ** 2) || 1; nx[i] /= q; ny[i] /= q }
+      const add = (i, z, off, N) => { V.push(px(i) + nx[i] * off, py(i) + ny[i] * off, z, ...N, ...col(i)); return V.length / 9 - 1 }
+      for (const side of [1, -1]) { const base = V.length / 9; for (let i = 0; i < n; i++) add(i, side > 0 ? z1 : z0, 0, [0, 0, side]); for (const i of l.t) I.push(base + i) }
+      for (const [a, b, ex, ey] of edges) { // a wall with a small chamfer at the front that catches the light
+        const N = (i) => (nx[i] * ex + ny[i] * ey > 0.8 ? [nx[i], ny[i]] : [ex, ey]), A = N(a), Z = N(b), h = 0.7, c = z1 - tilt
+        const q = [add(a, z1, 0, [A[0] * h, A[1] * h, h]), add(b, z1, 0, [Z[0] * h, Z[1] * h, h]), add(a, c, tilt * 0.6, [...A, 0.25]), add(b, c, tilt * 0.6, [...Z, 0.25]), add(a, z0, tilt * 0.6, [...A, 0]), add(b, z0, tilt * 0.6, [...Z, 0])]
+        for (const w of [0, 2]) I.push(q[w], q[w + 1], q[w + 2], q[w + 1], q[w + 3], q[w + 2])
+      }
+    }
+    list.push({ start, count: I.length - start, wide: L.w / 2000, tall: L.h / 2000, on: 0, hot: 0, wait: 0, x: 0, y: 0, z: 0, s: 0, rx: 0, ry: 3 })
+  }
+  if (V.length / 9 > 65535) throw new Error('too many points')
+  logoVao = gl.createVertexArray(); gl.bindVertexArray(logoVao)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW)
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), gl.STATIC_DRAW)
+  ;[['p', 0], ['n', 3], ['c', 6]].forEach(([name, off]) => { const i = gl.getAttribLocation(P.mesh.p, name); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, off * 4) })
+  gl.bindVertexArray(null); logos = list; dirty = true
+}
+let tags = {}
+function float(dt, c) { // where each symbol is now, and its name underneath
+  if (!logos) return
+  let set = sets[art]; if (typeof set === 'function') set = set()
+  const cy = cos(c.yaw), sy = sin(c.yaw), cp = cos(c.pitch), sp = sin(c.pitch), asp = W / H
+  const spotOf = (x, y, z) => { y -= c.ty; const w = c.dist - (x * sy * cp + y * sp + z * cy * cp); return [(x * cy - z * sy) / (w * FOV * asp) + c.x, (-x * sy * sp + y * cp - z * cy * sp) / (w * FOV) + c.y] }
+  logos.forEach((q, i) => {
+    const g = set && set[i], still = reduced ? 1 : 0
+    if (!g) q.wait = 0; else q.wait += dt
+    const live = g && (still || q.wait > 0.25 + i * 0.08), e = still || 1 - exp(-dt * 3.4)
+    q.on += ((live ? 1 : 0) - q.on) * (still || 1 - exp(-dt * (live ? 3.2 : 6)))
+    if (g) { if (q.on < 0.03) { q.x = g[0]; q.y = g[1] - 5; q.z = g[2] - 6; q.ry = 2.6 } q.x += (g[0] - q.x) * e; q.y += (g[1] + (still ? 0 : 0.3 * sin(time * 0.7 + i * 1.9)) - q.y) * e; q.z += (g[2] - q.z) * e; q.size = g[3] }
+    const [sx, sY] = spotOf(q.x, q.y, q.z), dx = (pointer.x - sx) * asp, dy = pointer.y - sY, d = sqrt(dx * dx + dy * dy), hot = pointer.on && live ? exp(-d * d / 0.05) : 0
+    q.hot += (hot - q.hot) * (1 - exp(-dt * 7)); q.s = q.size * q.on * (1 + q.hot * 0.2) || 0
+    // each one turns to face the pointer, more the closer it is
+    const ry = c.yaw * 0.75 + (still ? 0 : 0.24 * sin(time * 0.5 + i * 1.3)) * (1 - q.hot) + max(-0.75, min(0.75, dx * 0.55)), rx = -max(-0.45, min(0.45, dy * 0.4))
+    q.ry += (ry - q.ry) * e; q.rx += (rx - q.rx) * e
+    const tag = tags[ORDER[i]]; if (!tag) return
+    const [lx, ly] = spotOf(q.x, q.y - q.size * q.tall * 0.5 - 0.5, q.z), o1 = q.on * (1 - look.dim) * (art === 'partners' ? 1 : 0)
+    tag.style.opacity = o1.toFixed(3); tag.style.transform = `translate(-50%, 0) translate(${((lx + 1) / 2 * W).toFixed(1)}px, ${((1 - ly) / 2 * H).toFixed(1)}px)`; tag.classList.toggle('hot', q.hot > 0.5)
+  })
 }
 
 // Cards borrow the scene for a picture of their own. It moves while the pointer is on the card.
@@ -203,9 +309,10 @@ function frame(at) {
   if (!job && gap < 90) { sum += gap; if (++count === 110) { if (sum / count > 21 && dpr > 0.75) { dpr = max(0.75, dpr * 0.78); size() } sum = count = 0 } } // slow computer: a softer picture, not a slower page
   if (reduced && !dirty && !job) return
   dirty = false; if (!reduced) time += dt
-  step(dt); const e = 1 - exp(-dt * 3.2)
-  sway.yaw += (mouse.x * 0.16 + 0.07 * sin(time * 0.35) - sway.yaw) * e; sway.pitch += (mouse.y * -0.05 - sway.pitch) * e; light.x += (mouse.x - light.x) * e; light.y += (mouse.y - light.y) * e; look.turn += (look.turnTo - look.turn) * (1 - exp(-dt * 6))
-  draw(now, { ...cam, yaw: cam.yaw + sway.yaw + look.turn, pitch: max(0.03, cam.pitch + sway.pitch) }, w, h, look.dim)
+  step(dt); look.kick *= exp(-dt * 4); const e = 1 - exp(-dt * 3.2)
+  sway.yaw += (mouse.x * 0.16 + 0.07 * sin(time * 0.35) - sway.yaw) * e; sway.pitch += (mouse.y * -0.05 - sway.pitch) * e; light.x += (mouse.x - light.x) * e; light.y += (mouse.y - light.y) * e; { const f = reduced ? 1 : 1 - exp(-dt * 7); look.turn += (look.turnTo - look.turn) * f; look.lift += (look.liftTo - look.lift) * f; look.dim += (look.dimTo - look.dim) * f }
+  const c = { ...cam, y: cam.y + look.lift, yaw: cam.yaw + sway.yaw + look.turn, pitch: max(0.03, cam.pitch + sway.pitch) }
+  touch(dt, c); float(dt, c); draw(seen, c, w, h, look.dim, look.dim * 0.45, true)
 }
 
 // How each formation likes to be seen.
@@ -213,26 +320,36 @@ const views = {
   logo: { pitch: 0.1, yaw: -0.5, dist: 26, ty: 5.5, x: 0.42 }, market: { pitch: 0.42, yaw: -0.34, dist: 40, ty: 2.4, x: 0.46, wide: 1.16 }, options: { pitch: 0.36, yaw: -0.62, dist: 38, ty: 3.6, x: 0.5, wide: 1.16 },
   walks: { pitch: 0.4, yaw: -0.5, dist: 38, ty: 2.6, x: 0.5, wide: 1.16 }, crowd: { pitch: 0.5, yaw: 0, dist: 40, ty: 1.2, x: 0.46, wide: 1.1 }, podium: { pitch: 0.26, yaw: -0.55, dist: 34, ty: 3.3, x: 0.4 },
   four: { pitch: 0.16, yaw: -0.6, dist: 34, ty: 4, x: 0.4 }, steps: { pitch: 0.34, yaw: -0.5, dist: 38, ty: 3, x: 0.46, wide: 1.1 }, mint: { pitch: 0.08, yaw: -0.4, dist: 34, ty: 6, x: 0.42 },
-  merge: { pitch: 0.14, yaw: -0.25, dist: 34, ty: 5, x: 0.42 }, rise: { pitch: 0.3, yaw: -0.5, dist: 37, ty: 3.5, x: 0.44, wide: 1.1 },
+  merge: { pitch: 0.14, yaw: -0.25, dist: 34, ty: 5, x: 0.42 },
+  floor: { pitch: 0.2, yaw: -0.32, dist: 36, ty: 5, x: 0.46 }, partners: { pitch: 0.1, yaw: 0, dist: 40, ty: 11, x: 0 },
+  stream: { pitch: 0.04, yaw: 0.2, dist: 40, ty: 6.5, x: 0 }, orbit: { pitch: 0.04, yaw: 0, dist: 40, ty: 6.5, x: 0 }, columns: { pitch: 0.04, yaw: -0.25, dist: 40, ty: 6.5, x: 0 },
+  rise: { pitch: 0.3, yaw: -0.5, dist: 37, ty: 3.5, x: 0.44, wide: 1.1 },
 }
-const seat = (name, middle) => { const v = views[name]; return phone() ? { ...v, x: 0, y: middle ? 0.1 : 0.44, dist: v.dist * 1.85 } : { ...v, y: 0, dist: v.dist * (v.wide || 1), ...(middle ? { x: 0, yaw: -0.2 } : {}) } }
+const wide = { partners: 1, stream: 1, orbit: 1, columns: 1 } // these fill the screen
+const seat = (name, middle) => { const v = views[name]; if (wide[name]) return { ...v, y: 0, ty: v.ty + (phone() && name === 'partners' ? 3.5 : 0), dist: v.dist * (phone() ? (name === 'partners' ? 1.75 : 1.2) : 1) }; return phone() ? { ...v, x: 0, y: middle ? 0.1 : 0.44, dist: v.dist * 1.85 } : { ...v, y: 0, dist: v.dist * (v.wide || 1), ...(middle ? { x: 0, yaw: -0.2 } : {}) } }
 let spot = ['logo', true]
 export const world = {
-  get art() { return art },
+  get art() { return art }, get solid() { return !!gl },
   show(name, { middle = false, time: s = 1.7 } = {}) {
-    dirty = true; if (name !== art) { from.set(now); art = name; since = 0 }
+    dirty = true; if (sets[name]) loadLogos().catch(console.warn); if (name !== art) { from.set(now); art = name; since = 0 }
     if (spot[0] === name && spot[1] === middle) return
     spot = [name, middle]; gsap.killTweensOf(cam)
     if (reduced) Object.assign(cam, seat(name, middle)); else gsap.to(cam, { ...seat(name, middle), duration: s, ease: 'power3.inOut' })
   },
-  dim(v) { dirty = true; if (reduced) look.dim = v; else gsap.to(look, { dim: v, duration: 0.9, ease: 'power2.out', overwrite: 'auto' }) },
+  dim(v) { dirty = true; look.dimTo = v },
   turn(v) { look.turnTo = reduced ? 0 : v },
+  lift(v) { look.liftTo = reduced ? 0 : v }, // the scene travels with the page, at a third of its speed
+  kick(v) { if (!reduced) look.kick = max(-2.2, min(2.2, look.kick + v)) }, // a fast scroll tosses the bars
+  tags(list) { tags = list; dirty = true },
+  ready() { loadLogos().catch(console.warn) },
 }
 try { init() } catch (e) { gl = null; console.warn(e) }
 size(); fill(now, 'logo', time); Object.assign(cam, seat('logo', true)); cam.dist *= reduced ? 1 : 1.5
 addEventListener('resize', () => { size(); gsap.killTweensOf(cam); Object.assign(cam, seat(...spot)); dirty = true })
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null })
-canvas.addEventListener('webglcontextrestored', () => { init(); size() })
-addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mouse.x = (e.clientX / W) * 2 - 1; mouse.y = 1 - (e.clientY / H) * 2 } })
-document.documentElement.addEventListener('pointerleave', () => { mouse.x = mouse.y = 0 })
+canvas.addEventListener('webglcontextrestored', () => { logos = null; asked = false; init(); size(); if (sets[art]) loadLogos() })
+const aim = (e) => { if (reduced) return; pointer.x = (e.clientX / W) * 2 - 1; pointer.y = 1 - (e.clientY / H) * 2; pointer.on = true; if (e.pointerType === 'mouse') { mouse.x = pointer.x; mouse.y = pointer.y } }
+addEventListener('pointermove', aim); addEventListener('pointerdown', (e) => { aim(e); if (!reduced) rings.push({ x: pointer.x, y: pointer.y, t: time }) })
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (e.pointerType !== 'mouse') pointer.on = false })
+document.documentElement.addEventListener('pointerleave', () => { mouse.x = mouse.y = 0; pointer.on = false })
 requestAnimationFrame(frame)

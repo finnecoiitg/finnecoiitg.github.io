@@ -7,7 +7,7 @@ const gauss = () => sqrt(-2 * log(1 - random())) * cos(2 * PI * random())
 const cdf = (x) => { const t = 1 / (1 + 0.2316419 * abs(x)), d = 0.3989423 * exp((-x * x) / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p }
 const call = (S, K, v = 0.2, t = 0.25) => { const d = (log(S / K) + (v * v * t) / 2) / (v * sqrt(t)); return S * cdf(d) - K * cdf(d - v * sqrt(t)) }
 const line = (x, pts, colour, width = 1.5) => { x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.strokeStyle = colour; x.lineWidth = width; x.stroke() }
-const text = (x, s, a, b, colour = T, align = 'left', size = 13) => { x.fillStyle = colour; x.font = `500 ${size}px "Mona Sans", sans-serif`; x.textAlign = align; x.fillText(s, a, b) }
+const text = (x, s, a, b, colour = T, align = 'left', size = 13) => { x.fillStyle = colour; x.font = `500 ${size}px Archivo, sans-serif`; x.textAlign = align; x.fillText(s, a, b) }
 const slide = (id, name, lo, hi, at, step = 1) => `<label for="d-${id}">${name}<input id="d-${id}" type="range" min="${lo}" max="${hi}" step="${step}" value="${at}"></label>`
 
 const kinds = {

@@ -22,7 +22,7 @@ export const intro = 'We are the finance club of IIT Guwahati. Since 2014 we hav
 // The full-screen lines on the homepage. art: the 3D formation behind each one.
 export const proud = [
   { big: '8,885', text: 'registrations for our last four competitions', small: 'QuantStorm, MnAnalyse and the Options Hackathon, on Unstop, 2025 and 2026.', art: 'crowd' },
-  { big: 'Jane Street and Optiver', text: 'title sponsors of QuantStorm 2026', small: 'We ran it with the quant clubs of IIT Delhi and IIT Bombay.', art: 'market' },
+  { big: 'Jane Street and Optiver', text: 'title sponsors of QuantStorm 2026', small: 'With QRT as associate sponsor. We ran it with the quant clubs of IIT Delhi and IIT Bombay.', art: 'floor' },
   { big: '₹5,00,000', text: 'in prize pools in one year', small: 'Across three national competitions in 2026.', art: 'rise' },
   { big: 'Bronze', text: 'at Inter IIT 2022', small: 'One of several Inter IIT medals won by our Quant team.', art: 'podium' },
 ]
@@ -32,7 +32,12 @@ export const facts4 = [
   ['7', 'Free courses, open to anyone'],
   ['1', 'Mutual fund, run by students'],
 ]
-export const partners = ['Jane Street', 'Optiver', 'QRT', 'Upstox', 'AQUA', 'Finshots', 'Skilled Sapiens', 'QATC, IIT Delhi', 'Quant Club, IIT Bombay']
+// Each partner's 3D symbol is in shapes.js under the same first word.
+export const partners = [
+  ['jane', 'Jane Street', 'Title sponsor, QuantStorm'], ['optiver', 'Optiver', 'Title sponsor, QuantStorm'], ['qrt', 'QRT', 'Associate sponsor, QuantStorm'],
+  ['upstox', 'Upstox', 'Fundamental Analysis Bootcamp'], ['aqua', 'AQUA', 'Options Hackathon'], ['finshots', 'Finshots', ''], ['sapiens', 'Skilled Sapiens', ''],
+  ['iitb', 'Quant Club, IIT Bombay', 'QuantStorm'], ['qatc', 'QATC, IIT Delhi', 'QuantStorm'],
+]
 
 // people: [['Name', 'Role'], ...] appears on the vertical's page once filled in.
 export const verticals = [

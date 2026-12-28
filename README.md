@@ -24,9 +24,10 @@ Every event, course, project and book has `v: [...]`, which names its verticals:
 ## Files
 
 - `app/js/world.js`: the 3D scene. Each formation is a few lines in `arts`.
+- `app/js/shapes.js`: outlines of the partners' logos, which the scene turns into solid 3D symbols. Names and roles are in `partners` in `data.js`.
 - `app/js/demos.js`: the working models on the Projects page.
 - `app/js/pages/`: one file for each kind of page. `app/js/main.js` moves between them.
-- `app/vendor/gsap/`: GSAP animation library, unmodified. `app/fonts/`: Mona Sans, under the Open Font License.
+- `app/vendor/gsap/`: GSAP animation library, unmodified. `app/fonts/`: Archivo, under the Open Font License.
 - `eventspage.html`, `teams.html`, `free_resources_page.html`: send old links to the new pages.
 - `alumnipage.html`, `courses/`, `assets/`, `style.css`, `script.js`: from the previous site, still used by older courses.
 
