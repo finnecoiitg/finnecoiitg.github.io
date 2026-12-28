@@ -4,7 +4,7 @@ The site of the Finance and Economics Club, IIT Guwahati. Plain HTML, CSS and Ja
 
 ## Changing content
 
-Everything is in [`site/js/data.js`](site/js/data.js). Edit it on GitHub and commit; the site updates in a minute or two.
+Everything is in [`app/js/data.js`](app/js/data.js). Edit it on GitHub and commit; the site updates in a minute or two.
 
 | To do this | Change this |
 |---|---|
@@ -19,14 +19,14 @@ Everything is in [`site/js/data.js`](site/js/data.js). Edit it on GitHub and com
 | Change what the homepage says about the club | `proud`, `facts4`, `partners` and `intro` |
 | Describe a vertical | `about` and `work` in `verticals` |
 
-Every event, course, project and book has `v: [...]`, which names its verticals: `quant`, `capital`, `defi`, `trading`. Events, projects and verticals also have `art`, the landscape shown with them.
+Every event, course, project and book has `v: [...]`, which names its verticals: `quant`, `capital`, `defi`, `trading`. Events, projects and verticals also have `art`, the 3D formation shown with them.
 
 ## Files
 
-- `site/js/world.js`: the 3D landscape. Each picture is a few lines in `arts`.
-- `site/js/demos.js`: the working models on the Projects page.
-- `site/js/pages/`: one file for each kind of page. `site/js/main.js` moves between them.
-- `site/vendor/gsap/`: GSAP animation library, unmodified. `site/fonts/`: Mona Sans, under the Open Font License.
+- `app/js/world.js`: the 3D scene. Each formation is a few lines in `arts`.
+- `app/js/demos.js`: the working models on the Projects page.
+- `app/js/pages/`: one file for each kind of page. `app/js/main.js` moves between them.
+- `app/vendor/gsap/`: GSAP animation library, unmodified. `app/fonts/`: Mona Sans, under the Open Font License.
 - `eventspage.html`, `teams.html`, `free_resources_page.html`: send old links to the new pages.
 - `alumnipage.html`, `courses/`, `assets/`, `style.css`, `script.js`: from the previous site, still used by older courses.
 

@@ -49,5 +49,13 @@ export function words(node, delay = 0) {
   if (reduced) return
   const text = node.textContent.trim()
   node.innerHTML = text.split(/\s+/).map((w) => `<span class="w"><span>${w}</span></span>`).join(' ')
-  gsap.fromTo(node.querySelectorAll('.w > span'), { yPercent: 112 }, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.055, delay, onComplete: () => { node.textContent = text } })
+  gsap.fromTo(node.querySelectorAll('.w > span'), { yPercent: 112 }, { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: 0.07, delay, onComplete: () => { node.textContent = text } })
+}
+
+// A number runs up to its value. Keeps the rupee sign and Indian commas.
+export function countUp(node, text, delay = 0) {
+  if (reduced) return
+  const to = +text.replace(/\D/g, ''), o = { v: 0 }, sign = text[0] === '₹' ? '₹' : ''
+  node.style.minWidth = node.offsetWidth + 'px'; node.textContent = sign + '0'
+  gsap.to(o, { v: to, duration: 1.8, delay, ease: 'expo.out', onUpdate: () => { node.textContent = sign + Math.round(o.v).toLocaleString('en-IN') }, onComplete: () => { node.textContent = text } })
 }
