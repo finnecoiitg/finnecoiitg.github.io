@@ -9,8 +9,8 @@ import { el, reveal, words } from '../util.js'
 export function coursesPage() {
   const now = liveCourse(), rest = courses.filter((c) => c !== now); setDay(now ? status(now).day : 14)
   const node = el(`<section class="page courses">
-    <div class="lead scene" data-art="steps"><div data-scrub><h1>Courses</h1><p>Free and online, written by members of the club. Every course starts from the basics.</p></div></div>
-    ${now ? `<div class="lead scene" data-art="steps" data-id="${now.id}"><div data-scrub><p class="kicker">Running now, day ${status(now).day} of ${now.daily.days}</p><h2>${now.name}</h2><p>${now.about}</p><div class="slot"></div>${link('#courses-' + now.id, 'See the full syllabus')}</div></div>` : ''}
+    <div class="lead scene" data-art="books"><div data-scrub><h1>Courses</h1><p>Free and online, written by members of the club. Every course starts from the basics.</p></div></div>
+    ${now ? `<div class="lead scene" data-art="${now.art}" data-id="${now.id}"><div data-scrub><p class="kicker">Running now, day ${status(now).day} of ${now.daily.days}</p><h2>${now.name}</h2><p>${now.about}</p><div class="slot"></div>${link('#courses-' + now.id, 'See the full syllabus')}</div></div>` : ''}
     <section class="band library">${head(now ? 'Start any time' : 'All courses')}<ul class="cards">${rest.map(course).join('')}</ul></section>
     <section class="band">${head('Free resources', 'Reading lists, books and case prompts.')}<ul class="cards three">${books.map((b) => tile(b.url, b.name, b.about)).join('')}</ul></section>
     <section class="band">${head('From our blog')}<ul class="cards">${posts.map((p) => tile(p.url, p.name, p.date)).join('')}</ul></section>

@@ -53,7 +53,7 @@ async function grow(from, to, card) { // a card opens into its own page with its
   const n = document.createElement('div'), pic = card.querySelector('canvas[data-done]'); n.className = 'grow'
   if (pic) { const c = pic.cloneNode(); c.getContext('2d').drawImage(pic, 0, 0); n.append(c) }
   document.body.append(n)
-  await gsap.fromTo(n, box(from), { ...box(to), duration: reduced ? 0.01 : 0.7, ease: 'expo.inOut' })
+  await gsap.fromTo(n, box(from), { ...box(to), duration: reduced ? 0.01 : 0.8, ease: 'power3.inOut' })
   return () => gsap.to(n, { opacity: 0, duration: reduced ? 0 : 0.45, onComplete: () => n.remove() })
 }
 
@@ -76,14 +76,14 @@ async function go() {
       let r = from.getBoundingClientRect()
       if (r.top > innerHeight - 40 || r.bottom < 40) { from.scrollIntoView({ block: 'center' }); r = from.getBoundingClientRect() }
       ctx.scenes.sync(); (await grow(whole(), r, from))()
-    } else if (to.name === 'vertical' && name === 'team' || name === 'vertical' && to.name === 'team') { // the same formation stays on screen
+    } else if (to.name === 'vertical' && name === 'team' || name === 'vertical' && to.name === 'team') { // the same object stays on screen
       const id = to.id || page.id; await gsap.to(stage, { opacity: 0, duration: reduced ? 0 : 0.35 }); mount(to)
       if (to.name === 'team') { page.node.querySelector('#v-' + id)?.scrollIntoView(); ctx.scenes.sync() }
       gsap.to(stage, { opacity: 1, duration: reduced ? 0 : 0.6 })
-    } else { // the page clears, the bars gather into the FEC mark, then fly to the next page's formation
+    } else { // the page clears, the FEC mark comes together, then makes way for the next page's object
       await gsap.to(stage, { opacity: 0, duration: reduced ? 0 : 0.3, ease: 'power2.in' })
-      world.dim(0); world.turn(0); world.lift(0); world.show('logo', { middle: true, time: 1 })
-      await wait(1.15)
+      ctx.scenes.stop(); world.place([{ key: 'mark', art: 'logo', off: 0, middle: true }])
+      await wait(0.95)
       mount(to)
       gsap.to(stage, { opacity: 1, duration: reduced ? 0 : 0.35 })
     }

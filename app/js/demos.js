@@ -2,7 +2,7 @@
 import { el, reduced } from './util.js'
 
 const { sin, max, min, exp, log, sqrt, abs, PI, floor, random, cos } = Math
-const G = '#63bb54', W = '#f3f6f1', D = 'rgba(243,246,241,.16)', T = 'rgba(243,246,241,.62)'
+const G = '#7db57e', W = '#d9dfd6', D = 'rgba(224,240,226,.16)', T = 'rgba(224,240,226,.66)'
 const gauss = () => sqrt(-2 * log(1 - random())) * cos(2 * PI * random())
 const cdf = (x) => { const t = 1 / (1 + 0.2316419 * abs(x)), d = 0.3989423 * exp((-x * x) / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p }
 const call = (S, K, v = 0.2, t = 0.25) => { const d = (log(S / K) + (v * v * t) / 2) / (v * sqrt(t)); return S * cdf(d) - K * cdf(d - v * sqrt(t)) }
@@ -36,8 +36,8 @@ const kinds = {
       return { reset() {}, draw(x, w, h, dt) {
         k = min(1, k + dt); const limit = get('risk'), X = (v) => ((v - 7) / 26) * w, Y = (r) => h - 34 - ((r - 6) / 14) * (h - 60)
         let best = null; pts.forEach((p) => { if (p.v <= limit && (!best || p.r > best.r)) best = p })
-        x.fillStyle = 'rgba(99,187,84,.10)'; x.fillRect(0, 0, X(limit), h - 24); line(x, [[X(limit), 0], [X(limit), h - 24]], G, 1)
-        pts.forEach((p, i) => { if (i / pts.length > k) return; x.fillStyle = p.v <= limit ? G : 'rgba(243,246,241,.4)'; x.globalAlpha = p.v <= limit ? 0.75 : 1; x.fillRect(X(p.v), Y(p.r), 2.4, 2.4) }); x.globalAlpha = 1
+        x.fillStyle = 'rgba(125,181,126,.10)'; x.fillRect(0, 0, X(limit), h - 24); line(x, [[X(limit), 0], [X(limit), h - 24]], G, 1)
+        pts.forEach((p, i) => { if (i / pts.length > k) return; x.fillStyle = p.v <= limit ? G : 'rgba(217,223,214,.4)'; x.globalAlpha = p.v <= limit ? 0.75 : 1; x.fillRect(X(p.v), Y(p.r), 2.4, 2.4) }); x.globalAlpha = 1
         text(x, 'Risk', w, h - 6, T, 'right'); text(x, 'Return', 0, 14)
         if (!best) return ''
         at = at ? { x: at.x + (X(best.v) - at.x) * 0.15, y: at.y + (Y(best.r) - at.y) * 0.15 } : { x: X(best.v), y: Y(best.r) }
@@ -54,7 +54,7 @@ const kinds = {
         const s1 = get('buy'), s2 = max(get('sell'), s1 + 2); b += (s1 - b) * 0.18; s += (s2 - s) * 0.18
         const cost = call(100, b) - call(100, s), f = (p) => max(0, p - b) - max(0, p - s) - cost, X = (p) => ((p - 70) / 70) * w, Y = (v) => h * 0.5 - v * (h / 62)
         const pts = Array.from({ length: 141 }, (_, i) => [X(70 + i / 2), Y(f(70 + i / 2))]), zero = Y(0)
-        for (const [c, up] of [['rgba(99,187,84,.22)', 1], ['rgba(243,246,241,.09)', 0]]) { x.save(); x.beginPath(); x.rect(0, up ? 0 : zero, w, up ? zero : h); x.clip(); x.beginPath(); x.moveTo(0, zero); pts.forEach((p) => x.lineTo(...p)); x.lineTo(w, zero); x.fillStyle = c; x.fill(); x.restore() }
+        for (const [c, up] of [['rgba(125,181,126,.22)', 1], ['rgba(217,223,214,.09)', 0]]) { x.save(); x.beginPath(); x.rect(0, up ? 0 : zero, w, up ? zero : h); x.clip(); x.beginPath(); x.moveTo(0, zero); pts.forEach((p) => x.lineTo(...p)); x.lineTo(w, zero); x.fillStyle = c; x.fill(); x.restore() }
         line(x, [[0, zero], [w, zero]], D, 1); line(x, pts, W, 2.5)
         for (const [p, n] of [[b, 'Buy'], [s, 'Sell']]) { x.fillStyle = G; x.beginPath(); x.arc(X(p), Y(f(p)), 6, 0, 7); x.fill(); text(x, n, X(p), Y(f(p)) + (n === 'Buy' ? 24 : -14), W, 'center') }
         text(x, 'Price at expiry', w, h - 6, T, 'right')
@@ -73,7 +73,7 @@ const kinds = {
         acc += dt; const lim = get('gap') / 2
         if (acc > 0.07) { acc = 0; next(); if (!pos && abs(d) > lim) { pos = d > 0 ? 1 : -1; entry = d } else if (pos && d * pos < 0.4) { won += 1; pos = 0 } }
         const X = (i) => (i / 159) * w, Y = (v) => h * 0.36 - v * 5, up = a.map((v, i) => [X(i), Y(v + s[i] / 2)]), lo = a.map((v, i) => [X(i), Y(v - s[i] / 2)])
-        for (let i = 1; i < 160; i++) if (abs(s[i]) > lim) { x.fillStyle = 'rgba(99,187,84,.30)'; x.beginPath(); x.moveTo(...up[i - 1]); x.lineTo(...up[i]); x.lineTo(...lo[i]); x.lineTo(...lo[i - 1]); x.fill() }
+        for (let i = 1; i < 160; i++) if (abs(s[i]) > lim) { x.fillStyle = 'rgba(125,181,126,.30)'; x.beginPath(); x.moveTo(...up[i - 1]); x.lineTo(...up[i]); x.lineTo(...lo[i]); x.lineTo(...lo[i - 1]); x.fill() }
         line(x, up, W, 2); line(x, lo, G, 2)
         const Z = (v) => h * 0.84 - v * 3.4; line(x, [[0, Z(0)], [w, Z(0)]], D, 1); for (const q of [lim, -lim]) { x.setLineDash([4, 5]); line(x, [[0, Z(q)], [w, Z(q)]], T, 1); x.setLineDash([]) }
         line(x, s.map((v, i) => [X(i), Z(v)]), W, 1.4); text(x, 'Two prices', 0, 14); text(x, 'The gap between them', 0, h * 0.67)
@@ -94,7 +94,7 @@ const kinds = {
         const st = []; for (let i = 20; i < p.length; i++) { const q = p.slice(i - 20, i), m = q.reduce((e, f) => e + f) / 20, d = sqrt(q.reduce((e, f) => e + (f - m) ** 2, 0) / 20); st.push([i, m, d]) }
         const top = max(...p) + 4, bot = min(...p) - 4, Y = (q) => 12 + ((top - q) / (top - bot)) * (h - 24)
         st.forEach(([i, m, d]) => { mid.push([X(i), Y(m)]); hi.push([X(i), Y(m + k * d)]); lo.push([X(i), Y(m - k * d)]) })
-        x.beginPath(); hi.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); [...lo].reverse().forEach((q) => x.lineTo(...q)); x.fillStyle = 'rgba(99,187,84,.16)'; x.fill()
+        x.beginPath(); hi.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); [...lo].reverse().forEach((q) => x.lineTo(...q)); x.fillStyle = 'rgba(125,181,126,.16)'; x.fill()
         line(x, hi, G, 1.2); line(x, lo, G, 1.2); line(x, mid, T, 1); line(x, p.slice(20).map((q, i) => [X(i + 20), Y(q)]), W, 2)
         st.forEach(([i, m, d]) => { if (abs(p[i] - m) > k * d) { a++; x.fillStyle = W; x.beginPath(); x.arc(X(i), Y(p[i]), 4.5, 0, 7); x.fill() } })
         return `${a} price${a === 1 ? '' : 's'} outside the bands`

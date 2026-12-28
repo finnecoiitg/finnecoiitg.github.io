@@ -12,19 +12,22 @@
 //   rounds         : [['17 Aug', 'Title', 'What happens'], ...]
 //   prizes         : [['Winner', '₹1,00,000'], ...]
 //   results        : [['Winner', 'Team name'], ...]   shown once filled in
-//   art            : logo | merge | market | options | mint | rise | crowd | podium | walks | steps
+//   art            : the 3D object that stands for it. Pick the one that says what the event is about:
+//                    bot (trading bot), merger (two companies joining), payoff (option payoff), hedge (umbrella over coins),
+//                    report (company report), auction (artwork and hammer), candles, bell, scales, chain, bank, books,
+//                    calendar, laptop, trophy, medal, coins, people, logo. They are drawn in models.js.
 //   slide          : true to show it on the homepage
 // The button changes by itself: Coming soon, then Register now, then View on Unstop.
 
 
 export const intro = 'We are the finance club of IIT Guwahati. Since 2014 we have taught markets from the ground up, run national competitions, and built things that trade, value and settle.'
 
-// The full-screen lines on the homepage. art: the 3D formation behind each one.
+// The full-screen lines on the homepage. art: the 3D object beside each one.
 export const proud = [
-  { big: '8,885', text: 'registrations for our last four competitions', small: 'QuantStorm, MnAnalyse and the Options Hackathon, on Unstop, 2025 and 2026.', art: 'crowd' },
-  { big: 'Jane Street and Optiver', text: 'title sponsors of QuantStorm 2026', small: 'With QRT as associate sponsor. We ran it with the quant clubs of IIT Delhi and IIT Bombay.', art: 'floor' },
-  { big: '₹5,00,000', text: 'in prize pools in one year', small: 'Across three national competitions in 2026.', art: 'rise' },
-  { big: 'Bronze', text: 'at Inter IIT 2022', small: 'One of several Inter IIT medals won by our Quant team.', art: 'podium' },
+  { big: '8,885', text: 'registrations for our last four competitions', small: 'QuantStorm, MnAnalyse and the Options Hackathon, on Unstop, 2025 and 2026.', art: 'people' },
+  { big: 'Jane Street and Optiver', text: 'title sponsors of QuantStorm 2026', small: 'With QRT as associate sponsor. We ran it with the quant clubs of IIT Delhi and IIT Bombay.', art: 'trio' },
+  { big: '₹5,00,000', text: 'in prize pools in one year', small: 'Across three national competitions in 2026.', art: 'coins' },
+  { big: 'Bronze', text: 'at Inter IIT 2022', small: 'One of several Inter IIT medals won by our Quant team.', art: 'medal' },
 ]
 export const facts4 = [
   ['2014', 'The year we began'],
@@ -36,31 +39,31 @@ export const facts4 = [
 export const partners = [
   ['jane', 'Jane Street', 'Title sponsor, QuantStorm'], ['optiver', 'Optiver', 'Title sponsor, QuantStorm'], ['qrt', 'QRT', 'Associate sponsor, QuantStorm'],
   ['upstox', 'Upstox', 'Fundamental Analysis Bootcamp'], ['aqua', 'AQUA', 'Options Hackathon'], ['finshots', 'Finshots', ''], ['sapiens', 'Skilled Sapiens', ''],
-  ['iitb', 'Quant Club, IIT Bombay', 'QuantStorm'], ['qatc', 'QATC, IIT Delhi', 'QuantStorm'],
+  ['iitb', 'Quant Club, IIT Bombay', 'Partner club, QuantStorm'], ['qatc', 'QATC, IIT Delhi', 'Partner club, QuantStorm'],
 ]
 
 // people: [['Name', 'Role'], ...] appears on the vertical's page once filled in.
 export const verticals = [
   {
-    id: 'quant', name: 'Quant', art: 'options',
+    id: 'quant', name: 'Quant', art: 'bell',
     about: 'Quant puts numbers on risk. The team prices options, builds portfolios and tests ideas on real data before trusting them. It is one of the club’s largest teams and won bronze at Inter IIT 2022.',
     work: [['Option pricing', 'Binomial trees, Black-Scholes and the Greeks'], ['Portfolio optimisation', 'Balancing return against risk across assets'], ['Simulation', 'Modelling how prices move, and how wrong a model can be']],
     people: [],
   },
   {
-    id: 'capital', name: 'Capital', art: 'rise',
+    id: 'capital', name: 'Capital', art: 'scales',
     about: 'Capital studies businesses. The team reads annual reports, values companies and decides what is worth owning. It started in 2019 and runs a student mutual fund.',
     work: [['Fundamental analysis', 'Reading a company through its statements and ratios'], ['Valuation', 'DCF models, multiples and what a business is worth'], ['Fund management', 'Investing and managing a portfolio as a team']],
     people: [],
   },
   {
-    id: 'defi', name: 'De-Fi', art: 'mint',
+    id: 'defi', name: 'De-Fi', art: 'chain',
     about: 'De-Fi builds finance without the bank in the middle. Members go from what a block is to deploying their own contracts on a test network. The team was founded in 2022.',
     work: [['Smart contracts', 'Writing and testing Solidity'], ['Tokens', 'ERC-20 coins and NFTs, built from scratch'], ['dApps', 'Front ends that talk to a deployed contract']],
     people: [],
   },
   {
-    id: 'trading', name: 'Trading', art: 'market',
+    id: 'trading', name: 'Trading', art: 'candles',
     about: 'Trading turns a view on the market into rules. The team designs strategies, backtests them and writes bots to run them.',
     work: [['Strategies', 'Spreads, straddles and when each one pays'], ['Backtesting', 'Checking an idea against past prices'], ['Bots', 'Code that makes a market without you']],
     people: [],
@@ -69,14 +72,14 @@ export const verticals = [
 
 export const events = [
   {
-    id: 'options-hackathon-2027', name: 'Options Hackathon', kind: 'Hackathon', year: '2027', v: ['quant', 'trading'], art: 'options',
+    id: 'options-hackathon-2027', name: 'Options Hackathon', kind: 'Hackathon', year: '2027', v: ['quant', 'trading'], art: 'payoff',
     opens: null, closes: null, url: null,
     line: 'Begins when the Introductory Options course ends.',
     about: 'The hackathon that follows the Introductory Options course. Everything you need is taught in its 14 days, so the course is the best way to prepare. Dates and the problem statement are still to come.',
     facts: [['Prize pool', '₹1,00,000'], ['Prepare with', 'Introductory Options']], rounds: [], prizes: [], who: '', results: [],
   },
   {
-    id: 'quantstorm-2026', name: 'QuantStorm', kind: 'Competition', year: '2026', v: ['quant', 'trading'], art: 'market', slide: true,
+    id: 'quantstorm-2026', name: 'QuantStorm', kind: 'Competition', year: '2026', v: ['quant', 'trading'], art: 'bot', slide: true,
     opens: null, closes: '2026-08-16T23:59:00+05:30',
     url: 'https://unstop.com/hackathons/quantstorm-iit-guwahati-1733840',
     line: 'Build a trading bot. Then trade live at IIT Bombay.',
@@ -87,7 +90,7 @@ export const events = [
     who: 'Undergraduates in India, entering individually.', results: [],
   },
   {
-    id: 'mnanalyse-2026', name: 'MnAnalyse', kind: 'Case competition', year: '2026', v: ['capital'], art: 'merge', slide: true,
+    id: 'mnanalyse-2026', name: 'MnAnalyse', kind: 'Case competition', year: '2026', v: ['capital'], art: 'merger', slide: true,
     opens: '2026-07-26T00:00:00+05:30', closes: '2026-08-03T00:30:00+05:30',
     url: 'https://unstop.com/competitions/mnanalyse-2026-premier-mergers-acquisitions-case-competition-iit-guwahati-1721899',
     line: 'One real merger. Your team makes the case.',
@@ -98,7 +101,7 @@ export const events = [
     who: 'College students from any discipline. Teams can mix colleges.', results: [],
   },
   {
-    id: 'options-hackathon-2026', name: 'Options Hackathon', kind: 'Hackathon', year: '2026', v: ['quant', 'trading'], art: 'walks', slide: true,
+    id: 'options-hackathon-2026', name: 'Options Hackathon', kind: 'Hackathon', year: '2026', v: ['quant', 'trading'], art: 'hedge', slide: true,
     opens: '2026-01-03T00:00:00+05:30', closes: '2026-01-14T09:00:00+05:30',
     url: 'https://unstop.com/hackathons/introductory-options-hackathon-iit-guwahati-1617905',
     line: 'Price it, hedge it, defend it. Made for beginners.',
@@ -109,7 +112,7 @@ export const events = [
     who: 'Students from any discipline. Teams can mix colleges.', results: [],
   },
   {
-    id: 'mnanalyse-2025', name: 'MnAnalyse', kind: 'Case competition', year: '2025', v: ['capital'], art: 'crowd',
+    id: 'mnanalyse-2025', name: 'MnAnalyse', kind: 'Case competition', year: '2025', v: ['capital'], art: 'report',
     opens: null, closes: '2025-08-05T08:00:00+05:30',
     url: 'https://unstop.com/competitions/mnanalyse-2025-premier-mergers-acquisitions-case-competition-iit-guwahati-1528026',
     line: 'A quiz, a case report, and ten teams in the final.',
@@ -119,7 +122,7 @@ export const events = [
     prizes: [], who: 'College students from any discipline. Teams can mix colleges.', results: [],
   },
   {
-    id: 'de-mint', name: 'De-Mint', kind: 'Workshop', year: '', v: ['defi'], art: 'mint', slide: true, past: true,
+    id: 'de-mint', name: 'De-Mint', kind: 'Workshop', year: '', v: ['defi'], art: 'auction', slide: true, past: true,
     opens: null, closes: null, url: null,
     line: 'Design an NFT, mint it, auction it. Three days.',
     about: 'A three-day workshop with the Fine Arts Club, IIT Guwahati. Artists and coders designed their own NFTs, put them on a blockchain, and sold them at an auction.',
@@ -134,48 +137,48 @@ export const events = [
 // countdown to the next day. It also takes the homepage strip when no registration is dated.
 export const courses = [
   {
-    id: 'introductory-options', name: 'Introductory Options', length: '14 days', v: ['quant', 'trading'],
+    id: 'introductory-options', name: 'Introductory Options', length: '14 days', v: ['quant', 'trading'], art: 'calendar',
     about: 'Options from the ground up, for people with no finance background. A new day opens every morning at 9:00 with short readings and videos, and mentors answer questions on WhatsApp.',
     facts: [['Level', 'Beginner'], ['Each day', '2 or 3 topics'], ['Checkpoints', '2, in Python']],
     url: 'https://finnecoiitg.github.io/introductory-options-2026/', daily: { start: '2026-12-23T09:00:00+05:30', days: 14 },
     syllabus: [['Introduction to derivatives', 'What derivatives are, forwards and futures, swaps'], ['Options and key terms', 'Terminology, types of options, mark-to-market'], ['Calls, puts and payoffs', 'Payoff diagrams and moneyness'], ['American and exotic options', 'Early exercise, exotics, put-call parity'], ['Pricing and the binomial model', 'How an option gets its price'], ['Black-Scholes-Merton', 'The model and a summary of pricing'], ['Checkpoint 1', 'Python assignment and quiz'], ['Delta and Gamma', 'How the price follows the stock'], ['Theta, Vega and volatility', 'Time decay and implied volatility'], ['Bullish spreads', 'Bull call, bull put, call ratio back spread'], ['Bearish spreads', 'Bear put, bear call, put ratio back spread'], ['Straddles and strangles', 'Trading movement in either direction'], ['Butterflies and max pain', 'Betting on calm, and max pain theory'], ['Checkpoint 2', 'Python assignment and quiz']],
   },
   {
-    id: 'fundamental-analysis-bootcamp', name: 'Fundamental Analysis Bootcamp', length: '15 days', v: ['capital'],
+    id: 'fundamental-analysis-bootcamp', name: 'Fundamental Analysis Bootcamp', length: '15 days', v: ['capital'], art: 'report',
     about: 'Known as FAB. Learn to read financial statements, judge whether a stock is worth its price, and finish by building your own DCF model. The 2026 batch ran from 23 June to 14 July, with a session by Upstox.',
     facts: [['Level', 'Beginner'], ['Quizzes', '3'], ['Ends with', 'A capstone project']],
     url: 'https://fab-2026-beta.vercel.app',
     syllabus: [['Market lens', 'Fundamental and technical analysis, top down and bottom up'], ['Annual reports', 'Finding your way round one, and the P&L'], ['Balance sheet', 'Assets, liabilities and equity'], ['Cash flow', 'The statement and types of financing'], ['Ownership', 'Shareholding pattern and the auditor’s report'], ['Returns', 'Profitability and return ratios'], ['Operations', 'Leverage, efficiency and working capital'], ['Growth', 'Efficiency and growth ratios'], ['Multiples', 'Industry PE, PEG and EV/EBITDA'], ['Valuation', 'What it is and the main methods'], ['DCF basics', 'Foundations and choosing assumptions'], ['Free cash flow', 'Calculating and forecasting it'], ['WACC', 'Finding the discount rate'], ['Terminal value', 'Basics and assumptions'], ['Your DCF', 'Building the model and testing its sensitivity']],
   },
   {
-    id: 'blockbase', name: 'BlockBase', length: '8 days', v: ['defi'],
+    id: 'blockbase', name: 'BlockBase', length: '8 days', v: ['defi'], art: 'chain',
     about: 'From first principles to a working, deployed app in eight days. You write smart contracts from day three, launch your own token on day six, and build a dApp by yourself at the end.',
     facts: [['Level', 'Beginner'], ['Language', 'Solidity'], ['Ends with', 'Your own dApp']],
     url: 'https://finnecoiitg.github.io/Blockbase/',
     syllabus: [['What is a blockchain?', 'Hashing, blocks, nodes and consensus'], ['Ethereum', 'The EVM, accounts, gas and wallets'], ['Solidity basics', 'Your first contract: types, functions and state'], ['Data structures', 'Arrays, structs, mappings, events and modifiers'], ['ERC-20 tokens', 'Build a coin with minting, burning and a supply cap'], ['A real network', 'Deploy to Sepolia and verify on Etherscan'], ['Front end', 'Connect a web page to your contract with ethers.js'], ['Capstone', 'Build, deploy and demo a complete dApp']],
   },
   {
-    id: 'corporate-finance-essentials', name: 'Corporate Finance Essentials', length: '12 days', v: ['capital'],
+    id: 'corporate-finance-essentials', name: 'Corporate Finance Essentials', length: '12 days', v: ['capital'], art: 'bank',
     about: 'How companies raise money, what it costs them, and how they choose where to spend it. Twelve days of readings, from how markets work through to M&A and investment banking.',
     facts: [['Level', 'Beginner'], ['Quizzes', '2']],
     url: 'https://finnecoiitg.github.io/Corporate-Finance-Essentials/',
     syllabus: [['Finance and markets', 'Saving, investing, liquidity and types of market'], ['Capital markets', 'Long-term financing through equity and debt'], ['Market efficiency', 'The three forms of EMH and their critics'], ['Investment funds', 'Mutual funds, ETFs, pension funds, AIFs and PMS'], ['Banking', 'Types of banks and accounts'], ['NBFCs and microlending', 'Credit beyond banks, and how the RBI regulates it'], ['Risk and return', 'Volatility, diversification and VaR'], ['CAPM and cost of capital', 'Beta, the market line and WACC'], ['Financial metrics', 'Sharpe, Sortino and Jensen’s alpha'], ['Time value and ratios', 'Discounting, liquidity and profitability'], ['Raising capital', 'Debt, equity and capital structure'], ['M&A and valuation', 'Asset management, synergies and investment banking']],
   },
   {
-    id: 'web3-unveiled', name: 'Web 3.0 Unveiled', length: '7 days', v: ['defi'],
+    id: 'web3-unveiled', name: 'Web 3.0 Unveiled', length: '7 days', v: ['defi'], art: 'chain',
     about: 'A shorter first look at blockchain, Web3 and DeFi. Set up a wallet, learn enough Solidity to be useful, and finish with a small decentralised app.',
     facts: [['Level', 'Beginner'], ['Ends with', 'A dApp project']],
     url: 'https://finnecoiitg.github.io/Web-3.0-Unveiled/',
     syllabus: [['Getting started', 'Programming basics, blockchain and Web3'], ['Ethereum', 'Setting up a wallet and the Remix IDE'], ['Solidity', 'First steps, gas and mining'], ['Proof of work', 'How Bitcoin works'], ['More Solidity', 'Going further, and proof of stake'], ['The web side', 'An introduction to HTML and CSS'], ['Project', 'Develop your own dApp']],
   },
   {
-    id: 'valuation-project', name: 'Valuation Project', length: '5 weeks', v: ['capital'],
+    id: 'valuation-project', name: 'Valuation Project', length: '5 weeks', v: ['capital'], art: 'scales',
     about: 'A guided project written by our own members. Start with how an IPO works and spend five weeks getting to a full valuation of a company.',
     facts: [['Level', 'Beginner to advanced'], ['Format', 'Project']],
     url: 'https://drive.google.com/drive/folders/18NzG6p2SeaeChCshi31d32ay3JF_gYje', syllabus: [],
   },
   {
-    id: 'foundation-of-finance', name: 'Foundation of Finance', length: '12 videos', v: ['capital'],
+    id: 'foundation-of-finance', name: 'Foundation of Finance', length: '12 videos', v: ['capital'], art: 'books',
     about: 'The place to begin if finance is completely new to you. Twelve videos, each with an assignment, to take at your own pace.',
     facts: [['Level', 'Beginner'], ['Assignments', '12']],
     url: 'https://drive.google.com/drive/folders/12M1GSw5yspgTidXfbSqbTmruw6KmKkwE', syllabus: [],
@@ -185,22 +188,22 @@ export const courses = [
 const gh = 'https://github.com/finnecoiitg/'
 // demo: the small working model beside each project. monte | frontier | spread | pairs | bands | chain, or null
 export const projects = [
-  { id: 'option-pricing', name: 'Monte Carlo Option Pricing', v: ['quant'], art: 'walks', demo: 'monte', tag: 'JPMC Quant Challenge, 2022',
+  { id: 'option-pricing', name: 'Monte Carlo Option Pricing', v: ['quant'], demo: 'monte', tag: 'JPMC Quant Challenge, 2022',
     about: 'What is an option worth when its payoff depends on the whole path of a price? Our challenge entry simulates thousands of futures with log-normal, Student-t and CIR models, then averages what each one pays.',
     url: gh + 'Derivative-Modelling---JPMC-Quant-Challenge-2022' },
-  { id: 'portfolio-optimiser', name: 'Portfolio Optimiser', v: ['quant'], art: 'rise', demo: 'frontier', tag: 'Python app',
+  { id: 'portfolio-optimiser', name: 'Portfolio Optimiser', v: ['quant'], demo: 'frontier', tag: 'Python app',
     about: 'Pick your stocks and it finds the mix with the best return for the risk you can live with. Built on modern portfolio theory and CAPM.',
     url: gh + 'PortfolioOptimsation' },
-  { id: 'bank-nifty-strategies', name: 'Bank Nifty Strategies', v: ['quant', 'trading'], art: 'options', demo: 'spread', tag: 'Options strategies',
+  { id: 'bank-nifty-strategies', name: 'Bank Nifty Strategies', v: ['quant', 'trading'], demo: 'spread', tag: 'Options strategies',
     about: 'A bull call spread and a delta-hedged short strangle, coded and run on a month of Bank Nifty futures and options data.',
     url: gh + 'Options-Course-Final-Assignment' },
-  { id: 'pair-trading', name: 'Pair Trading', v: ['trading', 'quant'], art: 'market', demo: 'pairs', tag: 'HCLTech and TCS',
+  { id: 'pair-trading', name: 'Pair Trading', v: ['trading', 'quant'], demo: 'pairs', tag: 'HCLTech and TCS',
     about: 'Two stocks that usually move together drift apart. Sell the one that is ahead, buy the one behind, and wait. The notebook tests bank and IT stocks to find pairs worth trading.',
     url: gh + 'Technical-Indicators' },
-  { id: 'technical-indicators', name: 'Technical Indicators', v: ['trading'], art: 'crowd', demo: 'bands', tag: '22 notebooks',
+  { id: 'technical-indicators', name: 'Technical Indicators', v: ['trading'], demo: 'bands', tag: '22 notebooks',
     about: 'Bollinger Bands, MACD, RSI, Ichimoku, SuperTrend and more, each worked out from raw prices by members and turned into a signal.',
     url: gh + 'Technical-Indicators' },
-  { id: 'blockbase-contracts', name: 'BlockBase', v: ['defi'], art: 'mint', demo: 'chain', tag: 'Solidity',
+  { id: 'blockbase-contracts', name: 'BlockBase', v: ['defi'], demo: 'chain', tag: 'Solidity',
     about: 'The contracts behind our blockchain course: a to-do list, a voting contract and an ERC-20 token, ready to deploy on a test network.',
     url: gh + 'Blockbase' },
 ]

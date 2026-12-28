@@ -8,7 +8,7 @@ import { el, reveal, words } from '../util.js'
 export function eventsPage() {
   const live = events.filter((e) => status(e).state !== 'closed'), past = events.filter((e) => status(e).state === 'closed')
   const node = el(`<section class="page events">
-    <div class="lead scene" data-art="crowd"><div data-scrub><h1>Events</h1><p>National competitions, hackathons and workshops. Students from other colleges can enter too.</p></div></div>
+    <div class="lead scene" data-art="trophy"><div data-scrub><h1>Events</h1><p>National competitions, hackathons and workshops. Students from other colleges can enter too.</p></div></div>
     ${live.map((e) => `<div class="lead scene" data-id="${e.id}" data-art="${e.art}"><div data-scrub><p class="kicker">Coming next</p><h2>${e.name} ${e.year}</h2><p>${e.about}</p>${facts(e.facts)}<div class="slot"></div>${link('#events-' + e.id, 'Full details')}</div></div>`).join('')}
     <section class="band past">${head('Past events')}<ul class="cards">${past.map(card).join('')}</ul></section>
     ${foot()}</section>`)
