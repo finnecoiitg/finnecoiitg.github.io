@@ -1,73 +1,59 @@
 import gsap from '../../vendor/gsap/index.js'
-import { SplitText } from '../../vendor/gsap/SplitText.js'
-import { events, courses, verticals, status, headline, intro, numbers, posts, C } from '../data.js'
-import { grid } from '../grid.js'
+import { events, courses, verticals, projects, status, headline, intro, proud, facts4, partners, posts } from '../data.js'
 import { cta } from '../cta.js'
 import { label } from '../vertical.js'
-import { card, row, drawCards } from '../parts.js'
+import { card, row, pictures, head, link, arrow } from '../parts.js'
 import { foot } from '../foot.js'
-import { el, reduced, reveal } from '../util.js'
-gsap.registerPlugin(SplitText)
+import { el, reduced, reveal, words } from '../util.js'
 
-const HOLD = 6.5
-const slides = [
-  { name: 'Finance and Economics Club', line: 'IIT Guwahati', art: 'logo', bg: C.ink, on: C.white, cells: [C.white, C.green] },
-  ...events.filter((e) => e.slide),
-]
+const HOLD = 7
+const slides = [{ name: 'Finance and Economics Club', line: 'We teach markets, run national competitions and build things that trade. IIT Guwahati, since 2014.', art: 'logo' }, ...events.filter((e) => e.slide)]
 
 export function home(ctx) {
   const big = headline(), open = (e) => status(e).state !== 'closed'
   const shown = [...events.filter(open), ...events.filter((e) => e.slide && !open(e))].slice(0, 3)
   const node = el(`<section class="page home">
-    <div class="hero" aria-roledescription="carousel" aria-label="Past events" tabindex="0">
-      <canvas aria-hidden="true"></canvas>
+    <div class="hero scene" data-art="logo" aria-roledescription="carousel" aria-label="The club and its past events" tabindex="0">
       <div class="slide"></div>
       <div class="dots">${slides.map((s) => `<button aria-label="${s.name}"><i></i></button>`).join('')}<button class="pause" aria-label="Pause slides"></button></div>
+      <div class="now"></div>
     </div>
-    <div class="now" data-on="${C.ink}"></div>
-    <section class="band intro" data-on="${C.ink}"><p class="intro-text">${intro}</p>
-      <dl class="numbers">${numbers.map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl></section>
-    <section class="teams" aria-label="Our four verticals">${verticals.map((t) => `<a class="team" href="#team-${t.id}" style="--c:${t.bg};--on:${t.on}" data-on="${t.on}"><h2>${t.name}</h2><canvas data-art="${t.id}" aria-hidden="true"></canvas><p>${t.about}</p><span class="more">Go to ${t.name}</span></a>`).join('')}</section>
-    <section class="band" data-on="${C.ink}"><div class="head"><h2>Events</h2><p>Competitions, hackathons and workshops you can enter.</p><a class="more" href="#events">All events</a></div>
-      <ul class="cards">${shown.map(card).join('')}</ul></section>
-    <section class="band green" data-on="${C.ink}"><div class="head"><h2>Courses</h2><p>Free, online, and written by members of the club.</p><a class="more" href="#courses">All courses</a></div>
-      <ul class="rows">${courses.slice(0, 4).map(row).join('')}</ul></section>
-    <section class="band" data-on="${C.ink}"><div class="head"><h2>From the blog</h2><p>What members are reading and arguing about.</p><a class="more" href="https://feciitg.medium.com/" target="_blank" rel="noopener">All posts</a></div>
-      <ul class="posts">${posts.map((p) => `<li><a href="${p.url}" target="_blank" rel="noopener"><h3>${p.name}</h3><span>${p.date}</span></a></li>`).join('')}</ul></section>
+    ${proud.map((p) => `<section class="proud scene" data-art="${p.art}"><div><h2 class="${p.big.length > 12 ? 'long' : ''}">${p.big}</h2><p>${p.text}</p><small>${p.small}</small></div></section>`).join('')}
+    <section class="band paper"><p class="intro-text">${intro}</p>
+      <dl class="numbers">${facts4.map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl>
+      <div class="partners"><h3>We have worked with</h3><p>${partners.map((p) => `<span>${p}</span>`).join(' ')}</p></div></section>
+    <section class="band">${head('Four verticals', 'Every event, course and project belongs to at least one of them.')}
+      <div class="panels">${verticals.map((t) => `<a class="panel" href="#team-${t.id}"><canvas data-art="${t.art}" aria-hidden="true"></canvas><div><h3>${t.name}</h3><p>${t.about}</p>${arrow}</div></a>`).join('')}</div></section>
+    <section class="band edge">${head('Events', 'Competitions, hackathons and workshops.', link('#events', 'All events'))}<ul class="cards">${shown.map(card).join('')}</ul></section>
+    <section class="band paper">${head('Courses', 'Free, online, and written by members of the club.', link('#courses', 'All courses'))}<ul class="rows">${courses.slice(0, 4).map(row).join('')}</ul></section>
+    <section class="band">${head('Projects', 'Things our members have built. Each has a small model you can play with.', link('#projects', 'All projects'))}
+      <ul class="tiles">${projects.map((p) => `<li><a href="#projects-${p.id}"><h3>${p.name}</h3><span>${p.tag}</span>${arrow}</a></li>`).join('')}</ul></section>
+    <section class="band edge">${head('Writing', '', link('https://feciitg.medium.com/', 'All posts on Medium'))}
+      <ul class="tiles">${posts.map((p) => `<li><a href="${p.url}" target="_blank" rel="noopener"><h3>${p.name}</h3><span>${p.date}</span>${arrow}</a></li>`).join('')}</ul></section>
     ${foot()}</section>`)
   const $ = (q) => node.querySelector(q), hero = $('.hero'), box = $('.slide'), bars = [...node.querySelectorAll('.dots i')], pause = $('.pause')
-  let at = 0, art, arts = [], clock = 0, paused = reduced, split, call, swapping, seen
+  let at = 0, clock = 0, paused = reduced, pics, call, swapping, seen, seenBig
 
-  // The picture sits right of the words, or above them on a phone.
-  const area = () => { const w = hero.clientWidth, h = hero.clientHeight; return w > 760 ? [w * 0.47, 92, w * 0.53, h - 92 - h * 0.07] : [0, 70, w, h * 0.46] }
-
-  function words() {
+  function fill(delay = 0) {
     const s = slides[at], h = at ? 'h2' : 'h1'
-    split?.revert(); split = null
-    box.innerHTML = (s.v ? label(s.v) : '') + `<${h} class="slide-name">${s.name}</${h}><p>${s.line}</p>` + (s.id ? `<a class="more" href="#events-${s.id}">See ${s.name}${s.year ? ' ' + s.year : ''}</a>` : '')
-    hero.dataset.on = s.on; box.style.color = s.on; $('.dots').style.color = s.on
-    ctx.dress()
-    if (reduced) return
-    split = SplitText.create($('.slide-name'), { type: 'words,chars' })
-    gsap.fromTo(split.chars, { yPercent: 110, fontVariationSettings: '"wdth" 50' }, { yPercent: 0, fontVariationSettings: '"wdth" 100', duration: 0.9, ease: 'expo.out', stagger: 0.016 })
-    gsap.fromTo(box.querySelectorAll('.v, p, .more'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.07, delay: 0.2 })
+    box.innerHTML = (s.v ? label(s.v) : '') + `<${h}>${s.name}</${h}><p>${s.line}</p>` + (s.id ? link('#events-' + s.id, `See ${s.name}${s.year ? ' ' + s.year : ''}`) : link('#events', 'See our events'))
+    words(box.querySelector(h), delay)
+    if (!reduced) gsap.fromTo(box.querySelectorAll('.v, p, .more'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', stagger: 0.08, delay: delay + 0.25 })
   }
   function go(n) {
     n = (n + slides.length) % slides.length
     if (n === at) return
-    at = n; clock = 0
-    art.show(slides[at])
+    at = n; clock = 0; hero.dataset.art = slides[at].art; ctx.scenes.sync()
     swapping?.kill()
-    if (reduced) return words()
-    swapping = gsap.to(box, { opacity: 0, x: 40, duration: 0.28, ease: 'power2.in', onComplete: () => { gsap.set(box, { opacity: 1, x: 0 }); words() } })
+    if (reduced) return fill()
+    swapping = gsap.to(box, { opacity: 0, y: -16, duration: 0.3, ease: 'power2.in', onComplete: () => { gsap.set(box, { opacity: 1, y: 0 }); fill() } })
   }
   const tick = (t, dms) => {
-    if (!paused && !document.hidden && node.scrollTop < innerHeight * 0.5) clock += dms / 1000
+    if (!paused && !document.hidden && node.scrollTop < innerHeight * 0.4) clock += Math.min(dms, 100) / 1000
     bars.forEach((b, i) => { b.style.transform = `scaleX(${i === at ? (reduced ? 1 : Math.min(1, clock / HOLD)) : 0})` })
     if (clock >= HOLD) go(at + 1)
   }
   const setPause = (v) => { paused = v; pause.classList.toggle('play', v); pause.setAttribute('aria-label', v ? 'Play slides' : 'Pause slides') }
-
   node.querySelectorAll('.dots button:not(.pause)').forEach((b, i) => b.addEventListener('click', () => go(i)))
   pause.addEventListener('click', () => setPause(!paused))
   hero.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(at + d) } })
@@ -77,22 +63,16 @@ export function home(ctx) {
   hero.addEventListener('pointercancel', () => { sx = null })
 
   return {
-    node, bg: C.ink,
+    node,
     mount() {
-      setPause(paused)
-      art = grid($('.hero canvas'), slides[0], { area })
-      arts = drawCards(node, [...events, ...verticals])
-      if (big) {
-        call = cta(big)
-        $('.now').append(el(`<a class="now-name" href="#${big.daily ? 'courses' : 'events'}-${big.id}">${big.name}</a>`), call.node); call.start()
-        node.classList.add('has-now')
-      } else $('.now').remove()
-      words(); gsap.ticker.add(tick)
-      seen = reveal(node, '.intro-text, .numbers > div, .team > *, .head > *, .cards > li, .rows > li, .posts > li')
+      setPause(paused); pics = pictures(node)
+      if (big) { call = cta(big); $('.now').append(el(`<a class="now-name" href="#${big.daily ? 'courses' : 'events'}-${big.id}">${big.name}</a>`), call.node); call.start() } else $('.now').remove()
+      fill(0.15); gsap.ticker.add(tick)
+      seen = reveal(node, '.intro-text, .numbers > div, .partners, .head, .panels, .cards > li, .rows > li, .tiles > li, .foot > *')
+      if (reduced) return
+      seenBig = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { seenBig.unobserve(e.target); words(e.target); gsap.fromTo([...e.target.parentNode.children].slice(1), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.1, delay: 0.25 }) } }), { root: node, threshold: 0.4 })
+      node.querySelectorAll('.proud h2').forEach((n) => seenBig.observe(n))
     },
-    enter() {
-      if (!reduced) gsap.from(node.querySelectorAll('.now > *'), { yPercent: 60, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.08, delay: 0.7, clearProps: 'all' })
-    },
-    destroy() { gsap.ticker.remove(tick); swapping?.kill(); art.destroy(); arts.forEach((a) => a.destroy()); call?.stop(); seen?.disconnect() },
+    destroy() { gsap.ticker.remove(tick); swapping?.kill(); pics.destroy(); call?.stop(); seen?.disconnect(); seenBig?.disconnect() },
   }
 }
