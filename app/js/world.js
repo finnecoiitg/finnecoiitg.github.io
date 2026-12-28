@@ -1,11 +1,11 @@
-// The 3D scene behind every page. About 300 smooth bars, the building block of the FEC logo,
-// stand in one formation at a time and fly to the next. Raw WebGL2: bars, their reflection in a
-// dark floor, a soft glow, and a blur that comes in when there is something to read.
-import gsap from '../vendor/gsap/index.js'
+// The 3D shapes. About 300 smooth bars, the building block of the FEC logo, stand in one formation per section.
+// Nothing moves by itself: a shape is drawn once and only answers the pointer. Raw WebGL2 on one hidden canvas,
+// copied into the section it belongs to, so shapes scroll exactly with the page.
 import { reduced } from './util.js'
 
 const { sin, cos, abs, min, max, floor, exp, log, sqrt, round, tan, PI, atan2, asin } = Math
-const canvas = document.getElementById('world'), phone = () => innerWidth < 900
+const canvas = document.createElement('canvas'), phone = () => innerWidth < 900
+const light = { x: 0, y: 0 }, hand = [0, 0, 99]
 const MAX = 300, F = 12 // bars, and numbers per bar: place 3, size 3, slope of top and bottom, turn 2, white, green
 const smooth = (a, b, x) => { x = max(0, min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x) }
 const hash = (a, b = 0) => { const s = sin(a * 127.1 + b * 311.7) * 43758.5453; return s - floor(s) }
@@ -58,8 +58,8 @@ const arts = {
     bar(cos(a) * r, h / 2, sin(a) * r, 0.5, h, 0.5, g ? 0 : 1, g ? 1 : 0)
   },
   podium: (i, t) => { if (i > 2) return none(i); const h = [4.7, 6.6, 3.1][i] + 0.12 * sin(t + i * 2); bar([-4.5, 0, 4.5][i], h / 2, 0, 4.2, h, 4, i === 2 ? 0 : 1, i === 2 ? 1 : 0) },
-  // The four slanted bars that label our verticals.
-  four: (i, t) => { if (i > 3) return none(i); const g = floor(t / 2.4) % 4 === i, h = 5.6 + 0.9 * sin(t * 0.8 + i * 1.2); bar((i - 1.5) * 4, h / 2 + 1.1, 0, 2.9, h, 2.6, g ? 0 : 1, g ? 1 : 0, 0.5875) },
+  // The five slanted bars that label our verticals.
+  four: (i, t) => { if (i > 4) return none(i); const g = i === 2, h = 5.6 + 0.9 * sin(t * 0.8 + i * 1.2); bar((i - 2) * 3.7, h / 2 + 1.1, 0, 2.9, h, 2.6, g ? 0 : 1, g ? 1 : 0, 0.5875) },
   // One stair for each day. Open days are lit.
   steps: (i, t) => { if (i > 13) return none(i); const h = 0.7 + i * 0.46 + (i === open - 1 ? 0.12 * sin(t * 2) : 0); bar((i - 6.5) * 1.5, h / 2, 0, 1.32, h, 4.6, i < open - 1 ? 1 : i === open - 1 ? 0 : 0.03, i === open - 1 ? 1 : 0) },
   // Tokens on a curved wall, turning over one at a time.
@@ -76,19 +76,7 @@ const arts = {
   },
   // Low tiles that ripple under the partners' symbols.
   floor: (i, t) => { if (i > 251) return none(i); const c = i % 21, r = floor(i / 21), x = (c - 10) * 1.7, z = (r - 5.5) * 1.7, h = 0.2 + 0.55 * (1 + sin(sqrt(x * x + z * z) * 0.62 - t * 1.1)); bar(x, h / 2, z, 1.5, h, 1.5, 0.05, hash(i, 2) > 0.93 ? 0.75 : 0) },
-  // Three that sit behind text: rivers, a wide ring, and rising columns.
-  stream: (i, t) => { if (i > 251) return none(i);
-    const r = i % 6, p = (floor(i / 6) / 42 + t * (0.006 + r * 0.0014) + hash(r) + 0.012 * hash(i)) % 1, x = (p - 0.5) * 46, y = -0.5 + r * 3 + 1.5 * sin(x * 0.2 + r * 1.7 + t * 0.22)
-    bar(x, y, (hash(i, 3) - 0.5) * 9, 0.75, 0.16, 0.5, r % 3 === 1 ? 0 : 0.75, r % 3 === 1 ? 1 : 0, 0.3 * cos(x * 0.2 + r * 1.7 + t * 0.22))
-  },
-  orbit: (i, t) => { if (i > 251) return none(i);
-    const r = i % 3, a = (floor(i / 3) / 84) * PI * 2 + t * (0.05 - r * 0.016), R = 11.5 + r * 2.6 + 0.5 * sin(a * 5 + t * 0.5), s = 0.34 + 0.4 * hash(i, 1)
-    bar(cos(a) * R * 1.35, 6.5 + sin(a) * R * 0.78, sin(a * 2 + r) * 3, s, s * 1.7, s, r === 1 ? 0 : 0.75, r === 1 ? 1 : 0, 0.5, 0.5, a + t * 0.2)
-  },
-  columns: (i, t) => { if (i > 251) return none(i);
-    const p = (hash(i, 1) + t * (0.012 + 0.018 * hash(i, 2))) % 1, h = 0.5 + 2.4 * hash(i, 4), g = hash(i, 6) > 0.7, s = smooth(0, 0.12, p) * smooth(0, 0.12, 1 - p)
-    bar((((i * 0.618) % 1) - 0.5) * 44, -6 + p * 25, (hash(i, 5) - 0.5) * 14, 0.3 * s, h * s, 0.3 * s, g ? 0 : 0.75, g ? 1 : 0, 0.5)
-  },
+
   // Something growing.
   rise: (i, t) => { if (i > 69) return none(i); const c = i % 14, r = floor(i / 14), h = 0.35 + (c / 13) ** 2.1 * 7.4 * (0.62 + 0.38 * hash(c, r + 2)) * (0.94 + 0.06 * sin(t + c * 0.8 + r)), g = c > 11 || hash(c, r) > 0.86; bar((c - 6.5) * 1.5, h / 2, (r - 2) * 1.75, 1.08, h, 1.2, g ? 0 : 1, g ? 1 : 0) },
 }
@@ -180,6 +168,13 @@ make('chain', (add, t) => {
 make('people', (add, t) => { for (let i = 0; i < 126; i++) { const r = 0.98 * sqrt(i + 0.6), a = i * 2.39996, x = cos(a) * r, z = sin(a) * r * 0.86, v = max(0, sin(t * 1.1 - r * 0.7)) ** 4, y = v * 0.9, g = hash(i, 4) > 0.76; add(x, 0.75 + y, z, 0.78, 1.5, 0.55, g ? 0 : 1, g ? 1 : 0, 0, 0, 0.2); add(x, 1.95 + y, z, 0.56, 0.62, 0.56, g ? 0 : 1, g ? 1 : 0, 0, 0, 0.2) } })
 // Prize money, still being stacked.
 make('money', (add, t) => { [3, 5, 8, 11, 15, 20].forEach((n, s) => { const x = (s - 2.5) * 2.55; for (const z of [1.3, -1.3]) { const m = z > 0 ? n : max(2, n - 3); for (let i = 0; i < m; i++) { const top = i === m - 1, u = (t * 0.35 + s * 0.17 + (z > 0 ? 0 : 0.5)) % 1, drop = top ? 5 * (1 - smooth(0, 0.35, u)) * (u < 0.35 ? 1 : 0) : 0; add(x + 0.05 * sin(i * 2.1), 0.22 + i * 0.44 + drop, z, 2.05, 0.37, 2.05, top || i % 5 === 4 ? 0 : 1, top || i % 5 === 4 ? 1 : 0, 0, 0, 0.09 * sin(i * 1.7 + s)) } } }) })
+// Content and design: a poster on its board and the pencil that drew it.
+make('poster', (add) => {
+  slab(add, -5.6, 2.6, 14, 0.6, 10.8, 0, 0.5, 1, 0); add(-1.5, 7, 0.4, 6.6, 6, 0.2, 0, 0)
+  slab(add, -4.5, 1.5, 9, 4.3, (x) => 5.2 + 0.62 * (x + 4.5), 0.65, 0.4, 0, 1); for (let i = 0; i < 9; i++) { const a = (i / 9) * PI * 2; add(-3.4 + 0.62 * cos(a), 8.5 + 0.62 * sin(a), 0.62, 0.42, 0.42, 0.3, 1, 0) }
+  add(-3, 3.1, 0.4, 3.6, 0.62, 0.2, 0.02, 0); for (let i = 0; i < 2; i++) add(-2.1 - 0.6 * i, 2.15 - i * 0.65, 0.4, 5.4 - 1.2 * i, 0.26, 0.2, 0.02, 0)
+  for (let i = 0; i < 22; i++) { const q = i / 21, w = i < 4 ? 0.25 + i * 0.32 : 1.5; add(5, 0.35 + q * 10.4, 3.4 - q * 1.5, w, 0.47, w, i < 2 ? 0 : i < 4 || i > 18 ? 1 : 0, i < 2 || (i > 3 && i < 19) ? 1 : 0, 0, 0, 0, -0.14) }
+})
 // Something to win.
 make('trophy', (add, t) => {
   add(0, 0.4, 0, 6, 0.8, 6, 1, 0); add(0, 1.15, 0, 4.7, 0.7, 4.7, 1, 0); const f = (y) => (y < 0.12 ? 1.5 - y * 7 : y < 0.34 ? 0.55 : 0.55 + 2.55 * sqrt(min(1, (y - 0.34) / 0.45)) + 0.25 * max(0, y - 0.8)), n = 26
@@ -226,10 +221,10 @@ in vec2 uv; uniform sampler2D a; uniform vec2 dir, part; out vec4 o;
 void main(){ vec2 lim=part-abs(dir); vec4 s=vec4(0); float w[5]=float[5](.227,.1946,.1216,.054,.0162); for(int i=-4;i<5;i++) s+=texture(a,clamp(uv*part+dir*float(i),vec2(0),part))*w[abs(i)]; o=s; }`
 const MIX = `${HEAD}
 in vec2 uv; uniform sampler2D a, b; uniform vec2 part, lamp, text; uniform float dim, soft, asp; out vec4 o;
-void main(){ vec4 s=texture(a,uv*part), g=texture(b,uv*part); vec2 q=(uv-lamp)*vec2(asp,1.); vec3 bg=mix(vec3(.026,.037,.030),vec3(.072,.122,.085),exp(-dot(q,q)*2.6));
- float clear=(1.-text.x*.85*(1.-smoothstep(.2,.5,uv.x)))*(1.-text.y*.9*(1.-smoothstep(.34,.56,uv.y))); s*=clear; g*=clear; vec4 c=mix(s,g,soft); vec3 r=bg*(1.-c.a)+c.rgb+g.rgb*g.rgb*.24*(1.-dim); r=mix(r,bg*.6+r*.17,dim); r+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/160.; o=vec4(r,1); }`
+void main(){ vec4 s=texture(a,uv*part), g=texture(b,uv*part); vec2 q=(uv-lamp)*vec2(asp,1.); vec2 e=uv*(1.-uv)*4.; float edge=e.y*smoothstep(0.,.75,e.x); vec3 bg=mix(vec3(.0314,.0471,.0353),vec3(.072,.122,.085),exp(-dot(q,q)*4.5)*edge);
+ float clear=(1.-text.x*.85*(1.-smoothstep(.2,.5,uv.x)))*(1.-text.y*.9*(1.-smoothstep(.34,.56,uv.y))); clear*=smoothstep(0.,.07,uv.y)*smoothstep(1.,.96,uv.y)*smoothstep(1.,.97,uv.x); s*=clear; g*=clear; vec4 c=mix(s,g,soft); vec3 r=bg*(1.-c.a)+c.rgb+g.rgb*g.rgb*.24*(1.-dim); r=mix(r,bg*.6+r*.17,dim); r+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/160.; o=vec4(r,1); }`
 
-let gl, P = {}, logos = null, logoVao, vao, blank, buf, tris = 0, ms, depth, fb = {}, tex = {}, W = 0, H = 0, w = 0, h = 0, dpr = min(devicePixelRatio, 1.5)
+let gl, P = {}, logos = null, logoVao, vao, blank, buf, tris = 0, ms, depth, fb = {}, tex = {}, W = 0, H = 0, w = 0, h = 0, dpr = min(devicePixelRatio || 1, 1.5)
 function program(vs, fs, names) {
   const p = gl.createProgram(), u = {}
   for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); gl.attachShader(p, q) }
@@ -252,12 +247,12 @@ function init() {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW)
   const at = (name, size, stride, off, per) => { const i = gl.getAttribLocation(P.bars.p, name); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, gl.FLOAT, false, stride * 4, off * 4); gl.vertexAttribDivisor(i, per) }
   at('n', 3, 6, 0, 0); at('c', 3, 6, 3, 0)
-  buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, now.byteLength, gl.DYNAMIC_DRAW)
+  buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, MAX * F * 4, gl.DYNAMIC_DRAW)
   at('at', 3, F, 0, 1); at('size', 3, F, 3, 1); at('st', 4, F, 6, 1); at('col', 2, F, 10, 1)
   ms = gl.createRenderbuffer(); depth = gl.createRenderbuffer(); for (const n of ['ms', 'a', 'b', 'c']) fb[n] = gl.createFramebuffer(); for (const n of ['a', 'b', 'c']) tex[n] = gl.createTexture()
 }
 function size() {
-  W = innerWidth; H = innerHeight; canvas.width = w = round(W * dpr); canvas.height = h = round(H * dpr)
+  W = max(320, innerWidth); H = max(320, innerHeight); canvas.width = w = round(W * dpr); canvas.height = h = round(H * dpr)
   if (!gl) return
   const n = min(4, gl.getParameter(gl.MAX_SAMPLES))
   gl.bindRenderbuffer(gl.RENDERBUFFER, ms); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA8, w, h); gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH_COMPONENT24, w, h)
@@ -270,14 +265,15 @@ function size() {
 }
 
 const FOV = tan(0.28)
-function draw(data, c, vw, vh, dim, soft = 0, symbols = false) {
+function draw(data, c, vw, vh, symbols) {
+  const dim = 0, soft = 0
   const cy = cos(c.yaw), sy = sin(c.yaw), cp = cos(c.pitch), sp = sin(c.pitch), f = 1 / FOV, fx = (f * vh) / vw, bx = sy * cp, bz = cy * cp, near = 4, far = 140, A = (far + near) / (near - far), B = (2 * far * near) / (near - far)
   gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data)
   gl.bindFramebuffer(gl.FRAMEBUFFER, fb.ms); gl.viewport(0, 0, vw, vh); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
   const kx = -0.45 + light.x * 0.5, ky = 0.75, kz = 0.55 + light.y * 0.2, kl = sqrt(kx * kx + ky * ky + kz * kz)
   const m4 = [fx * cy, -f * sy * sp, A * bx, -bx, 0, f * cp, A * sp, -sp, -fx * sy, -f * cy * sp, A * bz, -bz, 0, 0, -A * c.dist + B, c.dist]
-  const use = ({ p, u }, v) => { gl.useProgram(p); gl.bindVertexArray(v); gl.uniformMatrix4fv(u.m, false, m4); gl.uniform2f(u.shift, c.x, c.y); gl.uniform1f(u.ty, c.ty); gl.uniform3f(u.eye, bx * c.dist, sp * c.dist + c.ty, bz * c.dist); gl.uniform3f(u.key, kx / kl, ky / kl, kz / kl); gl.uniform3f(u.hand, ...(symbols ? hand : [0, 0, 99])) }
+  const use = ({ p, u }, v) => { gl.useProgram(p); gl.bindVertexArray(v); gl.uniformMatrix4fv(u.m, false, m4); gl.uniform2f(u.shift, c.x, c.y); gl.uniform1f(u.ty, c.ty); gl.uniform3f(u.eye, bx * c.dist, sp * c.dist + c.ty, bz * c.dist); gl.uniform3f(u.key, kx / kl, ky / kl, kz / kl); gl.uniform3f(u.hand, ...hand) }
   for (const m of [1, 0]) {
     use(P.bars, vao); gl.uniform1f(P.bars.u.flip, m); gl.drawElementsInstanced(gl.TRIANGLES, tris, gl.UNSIGNED_SHORT, 0, MAX)
     if (!symbols || !logos || !logos.some((q) => q.on > 0.01)) continue
@@ -295,62 +291,18 @@ function draw(data, c, vw, vh, dim, soft = 0, symbols = false) {
   gl.uniform1f(q.asp, vw / vh); gl.drawArrays(gl.TRIANGLES, 0, 3)
 }
 
-// Bars leave one after another, rise a little on the way and settle.
-const now = new Float32Array(MAX * F), from = new Float32Array(MAX * F), goal = new Float32Array(MAX * F), spare = new Float32Array(MAX * F)
-const cam = { pitch: 0.1, yaw: -0.4, dist: 40, x: 0, y: 0, ty: 5.6 }, sway = { yaw: 0, pitch: 0 }, light = { x: 0, y: 0 }, mouse = { x: 0, y: 0 }, pointer = { x: 0, y: 0, on: false }, look = { dim: 0, dimTo: 0, turn: 0, turnTo: 0, lift: 0, liftTo: 0, kick: 0 }
-let art = 'logo', since = 9, time = 2, prev = 0
-const fill = (data, name, t) => { o = data; for (let i = 0; i < MAX; i++) { k = i * F; arts[name](i, t) } }
-const raw = new Float32Array(MAX * F), slot = Uint16Array.from({ length: MAX }, (_, i) => i), turnOf = new Float32Array(MAX)
-const place = () => { fill(raw, art, time); for (let i = 0; i < MAX; i++) goal.set(raw.subarray(i * F, i * F + F), slot[i] * F) }
-// Every bar is given the nearest free place in the next shape, so shapes flow into each other instead of scattering.
-function match() {
-  fill(raw, art, time); const key = (d, i) => d[i * F] + d[i * F + 1] * 0.3 + d[i * F + 2] * 0.12, seen = (d, i) => d[i * F + 3] > 0.03, all = [...Array(MAX).keys()], order = (d, list) => list.sort((a, b) => key(d, a) - key(d, b))
-  const had = order(from, all.filter((i) => seen(from, i))), want = order(raw, all.filter((i) => seen(raw, i))), n = min(had.length, want.length), used = new Set(), done = new Set()
-  for (let j = 0; j < n; j++) { const a = had[floor((j + 0.5) * had.length / n)], b = want[floor((j + 0.5) * want.length / n)]; slot[b] = a; used.add(a); done.add(b) }
-  const free = all.filter((i) => !used.has(i)); for (const b of all) if (!done.has(b)) slot[b] = free.pop()
-  for (let b = 0; b < MAX; b++) { const a = slot[b] * F, c = b * F; if (from[a + 3] <= 0.03) { for (let q = 0; q < F; q++) from[a + q] = raw[c + q]; from[a + 3] = from[a + 4] = from[a + 5] = 0 } turnOf[slot[b]] = max(0, min(1, (raw[c + 3] > 0.03 ? raw[c] : from[a]) / 24 + 0.5)) }
-}
-function step(dt) {
-  since += dt; place()
-  if (since > 2.1 || reduced) { now.set(goal); return }
-  for (let i = 0; i < MAX; i++) { // a wave from left to right
-    const p = max(0, min(1, (since - turnOf[i] * 0.55) / 1.3)), e = p * p * p * (p * (p * 6 - 15) + 10), n = i * F, up = sin(p * PI), gone = goal[n + 3] <= 0.03
-    for (let j = 0; j < F; j++) now[n + j] = from[n + j] + ((gone && j < 3 ? from[n + j] : goal[n + j]) - from[n + j]) * e
-    if (!gone) { now[n + 1] += up * 0.9; now[n + 2] += up * 1.1 }
-  }
-}
-
-// Everything answers the pointer. Bars near it slide aside, lift towards you and light up. A click sends a ring outwards.
-const seen = new Float32Array(MAX * F), near = new Float32Array(MAX), hand = [0, 0, 99], rings = []
-function touch(dt, c) {
-  const cy = cos(c.yaw), sy = sin(c.yaw), cp = cos(c.pitch), sp = sin(c.pitch), asp = W / H, right = [cy, 0, -sy], up = [-sy * sp, cp, -cy * sp], back = [sy * cp, sp, cy * cp]
-  const mx = pointer.x, my = pointer.y, e = 1 - exp(-dt * 6), rx = (mx - c.x) * c.dist * FOV * asp, ry = (my - c.y) * c.dist * FOV
-  for (let j = 0; j < 3; j++) { const goal = right[j] * rx + up[j] * ry + back[j] * 3 + (j === 1 ? c.ty : 0) + (pointer.on ? 0 : back[j] * 60); hand[j] += (goal - hand[j]) * (1 - exp(-dt * 9)) }
-  while (rings.length && time - rings[0].t > 2.4) rings.shift()
-  seen.set(now)
-  const small = art === 'logo' ? 0.4 : built[art] ? 0.55 : 1
-  for (let i = 0; i < MAX; i++) {
-    const n = i * F, x = now[n], y = now[n + 1] - c.ty, z = now[n + 2], w = c.dist - (x * back[0] + y * back[1] + z * back[2]), dx = ((x * right[0] + y * right[1] + z * right[2]) / (w * FOV) + c.x * asp) - mx * asp, dy = (x * up[0] + y * up[1] + z * up[2]) / (w * FOV) + c.y - my, d = sqrt(dx * dx + dy * dy) || 1
-    near[i] += ((pointer.on ? exp(-d * d / 0.075) : 0) - near[i]) * e
-    let wave = 0; for (const r of rings) { const a = time - r.t, q = sqrt((dx + (mx - r.x) * asp) ** 2 + (dy + my - r.y) ** 2) - a * 1.5; wave += exp(-q * q * 40) * (1 - a / 2.4) }
-    const v = near[i], k1 = small * min(1, 1.3 / max(0.5, now[n + 3])), away = v * 1.15 * k1, f = v * 1.7 * k1 + wave * 1.5 * k1
-    for (let j = 0; j < 3; j++) seen[n + j] += (right[j] * dx / d + up[j] * dy / d) * away + back[j] * f
-    seen[n + 1] += look.kick * (0.35 + hash(i, 11)) * k1
-    seen[n + 8] += v * 0.55 * k1 * (dx > 0 ? 1 : -1); const g = min(1, v * 0.85 + wave * 0.7) * (art === 'logo' ? 0.5 : 1); seen[n + 11] += (max(1, now[n + 11]) - now[n + 11]) * g; seen[n + 10] *= 1 - g * 0.9
-  }
-}
-
-// The partners' symbols, as solid objects that float.
+// The partners' symbols, as solid objects.
 const ORDER = ['jane', 'optiver', 'qrt', 'upstox', 'aqua', 'finshots', 'sapiens', 'iitb', 'qatc']
 const sets = {
   floor: [[-3.9, 7.9, 0, 5.4], [4.1, 8.9, -1, 4.9], [0.8, 3.7, 2.6, 3.2]],
-  partners: () => phone() ? ORDER.map((_, i) => [((i % 3) - 1) * 6.3, 23.5 - floor(i / 3) * 8, 0, [3.6, 3.4, 3.7, 4.8, 3.5, 3.5, 3.9, 3.9, 4.8][i]])
-    : [[-13.6, 14.6, 0, 4], [-6.8, 15, -1, 3.8], [0, 14.6, 0.6, 4.1], [6.8, 15, -1, 5.4], [13.6, 14.6, 0, 3.8], [-10.2, 8, 0, 3.7], [-3.4, 7.7, 0, 4], [3.4, 8, 0, 4], [10.2, 7.7, 0, 5.4]],
+  partners: () => phone() ? ORDER.map((_, i) => [((i % 3) - 1) * 6.6, 19.6 - floor(i / 3) * 7.2, 0, [3.6, 3.4, 3.7, 4.8, 3.5, 3.5, 3.9, 3.9, 4.8][i]])
+    : [[-14.4, 15.6, 0, 4], [-7.2, 15.6, 0, 3.8], [0, 15.6, 0, 4.1], [7.2, 15.6, 0, 5.4], [14.4, 15.6, 0, 3.8], [-10.8, 7.3, 0, 3.7], [-3.6, 7.3, 0, 4], [3.6, 7.3, 0, 4], [10.8, 7.3, 0, 5.4]],
 }
 arts.partners = arts.floor
-let asked = false
-async function loadLogos() {
-  if (asked || !gl) return; asked = true
+let asked = null
+const loadLogos = () => (asked ||= readLogos())
+async function readLogos() {
+  if (!gl) return
   const shapes = (await import('./shapes.js')).default, V = [], I = [], list = []
   for (const name of ORDER) {
     const L = shapes[name], start = I.length, D = L.h < 900 ? 0.1 : 0.2, tilt = 0.012 // word-shaped logos stay thin so they read clearly
@@ -371,106 +323,96 @@ async function loadLogos() {
         for (const w of [0, 2]) I.push(q[w], q[w + 1], q[w + 2], q[w + 1], q[w + 3], q[w + 2])
       }
     }
-    list.push({ start, count: I.length - start, wide: L.w / 2000, tall: L.h / 2000, on: 0, hot: 0, wait: 0, x: 0, y: 0, z: 0, s: 0, rx: 0, ry: 3 })
+    list.push({ start, count: I.length - start, wide: L.w / 2000, tall: L.h / 2000, on: 1, x: 0, y: 0, z: 0, s: 0, rx: 0, ry: 0 })
   }
   if (V.length / 9 > 65535) throw new Error('too many points')
   logoVao = gl.createVertexArray(); gl.bindVertexArray(logoVao)
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW)
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), gl.STATIC_DRAW)
   ;[['p', 0], ['n', 3], ['c', 6]].forEach(([name, off]) => { const i = gl.getAttribLocation(P.mesh.p, name); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, off * 4) })
-  gl.bindVertexArray(null); logos = list; dirty = true
-}
-let tags = {}
-function float(dt, c) { // where each symbol is now, and its name underneath
-  if (!logos) return
-  let set = sets[art]; if (typeof set === 'function') set = set()
-  const cy = cos(c.yaw), sy = sin(c.yaw), cp = cos(c.pitch), sp = sin(c.pitch), asp = W / H
-  const spotOf = (x, y, z) => { y -= c.ty; const w = c.dist - (x * sy * cp + y * sp + z * cy * cp); return [(x * cy - z * sy) / (w * FOV * asp) + c.x, (-x * sy * sp + y * cp - z * cy * sp) / (w * FOV) + c.y] }
-  logos.forEach((q, i) => {
-    const g = set && set[i], still = reduced ? 1 : 0
-    if (!g) q.wait = 0; else q.wait += dt
-    const live = g && (still || q.wait > 0.25 + i * 0.08), e = still || 1 - exp(-dt * 3.4)
-    q.on += ((live ? 1 : 0) - q.on) * (still || 1 - exp(-dt * (live ? 3.2 : 6)))
-    if (g) { if (q.on < 0.03) { q.x = g[0]; q.y = g[1] - 5; q.z = g[2] - 6; q.ry = 2.6 } q.x += (g[0] - q.x) * e; q.y += (g[1] + (still ? 0 : 0.3 * sin(time * 0.7 + i * 1.9)) - q.y) * e; q.z += (g[2] - q.z) * e; q.size = g[3] }
-    const [sx, sY] = spotOf(q.x, q.y, q.z), dx = (pointer.x - sx) * asp, dy = pointer.y - sY, d = sqrt(dx * dx + dy * dy), hot = pointer.on && live ? exp(-d * d / 0.05) : 0
-    q.hot += (hot - q.hot) * (1 - exp(-dt * 7)); q.s = q.size * q.on * (1 + q.hot * 0.2) || 0
-    // each one turns to face the pointer, more the closer it is
-    const ry = c.yaw * 0.75 + (still ? 0 : 0.24 * sin(time * 0.5 + i * 1.3)) * (1 - q.hot) + max(-0.75, min(0.75, dx * 0.55)), rx = -max(-0.45, min(0.45, dy * 0.4))
-    q.ry += (ry - q.ry) * e; q.rx += (rx - q.rx) * e
-    const tag = tags[ORDER[i]]; if (!tag) return
-    const [lx, ly] = spotOf(q.x, q.y - q.size * q.tall * 0.5 - 0.5, q.z), o1 = q.on * (1 - look.dim) * (art === 'partners' ? 1 : 0)
-    tag.style.opacity = o1.toFixed(3); tag.style.transform = `translate(-50%, 0) translate(${((lx + 1) / 2 * W).toFixed(1)}px, ${((1 - ly) / 2 * H).toFixed(1)}px)`; tag.classList.toggle('hot', q.hot > 0.5)
-  })
+  gl.bindVertexArray(null); logos = list
 }
 
-// Cards borrow the scene for a picture of their own. It moves while the pointer is on the card.
-const queue = []; let live = null
-function still(job) {
-  const cv = job.canvas, r = min(devicePixelRatio, 1.5), vw = min(w, round(cv.clientWidth * r)), vh = min(h, round(cv.clientHeight * r)); if (!vw || !vh) return
-  fill(spare, job.art, job.t); const c = { ...views[job.art], x: 0, y: 0 }; c.dist *= 0.86 * max(1, 1.45 / (vw / vh)); c.yaw += sin((job.t - 5) * 0.3) * 0.25; draw(spare, c, vw, vh, 0)
-  if (cv.width !== vw || cv.height !== vh) { cv.width = vw; cv.height = vh }
-  cv.getContext('2d').drawImage(canvas, 0, h - vh, vw, vh, 0, 0, vw, vh); cv.dataset.done = 1
-}
-export function picture(cv, name) {
-  const job = { canvas: cv, art: name, t: 5 }, host = cv.closest('a') || cv, on = () => { if (!reduced) live = job }, off = () => { if (live === job) live = null }
-  host.addEventListener('pointerenter', on); host.addEventListener('pointerleave', off); host.addEventListener('focus', on); host.addEventListener('blur', off)
-  const ro = new ResizeObserver(() => { if (!queue.includes(job)) queue.push(job) }); ro.observe(cv)
-  return { destroy() { off(); ro.disconnect(); const i = queue.indexOf(job); if (i >= 0) queue.splice(i, 1) } }
-}
-
-let sum = 0, count = 0, frames = 0, dirty = true
-function frame(at) {
-  requestAnimationFrame(frame); if (!gl) return
-  const gap = at - prev, dt = min(0.05, gap / 1000 || 0.016); prev = at; frames++
-  const job = queue.shift() || live; if (job) { if (job === live) job.t += dt; still(job) }
-  if (!job && gap < 90) { sum += gap; if (++count === 110) { if (sum / count > 21 && dpr > 0.75) { dpr = max(0.75, dpr * 0.78); size() } sum = count = 0 } } // slow computer: a softer picture, not a slower page
-  if (reduced && !dirty && !job) return
-  dirty = false; if (!reduced) time += dt
-  step(dt); look.kick *= exp(-dt * 4); const e = 1 - exp(-dt * 3.2)
-  sway.yaw += (mouse.x * 0.16 + 0.07 * sin(time * 0.35) - sway.yaw) * e; sway.pitch += (mouse.y * -0.05 - sway.pitch) * e; light.x += (mouse.x - light.x) * e; light.y += (mouse.y - light.y) * e; { const f = reduced ? 1 : 1 - exp(-dt * 7); look.turn += (look.turnTo - look.turn) * f; look.lift += (look.liftTo - look.lift) * f; look.dim += (look.dimTo - look.dim) * f }
-  const c = { ...cam, y: cam.y + look.lift, yaw: cam.yaw + sway.yaw + look.turn, pitch: max(0.03, cam.pitch + sway.pitch) }
-  touch(dt, c); float(dt, c); draw(seen, c, w, h, look.dim, look.dim * 0.45, true)
-}
-
-// How each formation likes to be seen.
+// How each shape likes to be seen.
 const views = {
   logo: { pitch: 0.1, yaw: -0.5, dist: 26, ty: 5.5, x: 0.42 }, market: { pitch: 0.42, yaw: -0.34, dist: 40, ty: 2.4, x: 0.46, wide: 1.16 }, options: { pitch: 0.36, yaw: -0.62, dist: 38, ty: 3.6, x: 0.5, wide: 1.16 },
   walks: { pitch: 0.4, yaw: -0.5, dist: 38, ty: 2.6, x: 0.5, wide: 1.16 }, crowd: { pitch: 0.5, yaw: 0, dist: 40, ty: 1.2, x: 0.46, wide: 1.1 }, podium: { pitch: 0.26, yaw: -0.55, dist: 34, ty: 3.3, x: 0.4 },
-  four: { pitch: 0.16, yaw: -0.6, dist: 34, ty: 4, x: 0.4 }, steps: { pitch: 0.34, yaw: -0.5, dist: 38, ty: 3, x: 0.46, wide: 1.1 }, mint: { pitch: 0.08, yaw: -0.4, dist: 34, ty: 6, x: 0.42 },
+  poster: { pitch: 0.12, yaw: -0.4, dist: 38, ty: 5.4, x: 0.44 }, four: { pitch: 0.16, yaw: -0.6, dist: 34, ty: 4, x: 0.4 }, steps: { pitch: 0.34, yaw: -0.5, dist: 38, ty: 3, x: 0.46, wide: 1.1 }, mint: { pitch: 0.08, yaw: -0.4, dist: 34, ty: 6, x: 0.42 },
   merge: { pitch: 0.14, yaw: -0.25, dist: 34, ty: 5, x: 0.42 },
-  floor: { pitch: 0.2, yaw: -0.32, dist: 36, ty: 5, x: 0.46 }, partners: { pitch: 0.1, yaw: 0, dist: 40, ty: 11, x: 0 },
-  stream: { pitch: 0.04, yaw: 0.2, dist: 40, ty: 6.5, x: 0 }, orbit: { pitch: 0.04, yaw: 0, dist: 40, ty: 6.5, x: 0 }, columns: { pitch: 0.04, yaw: -0.25, dist: 40, ty: 6.5, x: 0 },
+  floor: { pitch: 0.2, yaw: -0.32, dist: 36, ty: 5, x: 0.46 }, partners: { pitch: 0.06, yaw: 0, dist: 38, ty: 9.6, x: 0 },
   bot: { pitch: 0.2, yaw: -0.3, dist: 40, ty: 4.9, x: 0.49, wide: 1.12 }, merger: { pitch: 0.2, yaw: -0.26, dist: 44, ty: 5.8, x: 0.46 }, payoff: { pitch: 0.16, yaw: -0.4, dist: 40, ty: 4.9, x: 0.48, wide: 1.1 }, hedge: { pitch: 0.12, yaw: -0.3, dist: 42, ty: 6.2, x: 0.44 },
   report: { pitch: 0.1, yaw: -0.5, dist: 36, ty: 5.6, x: 0.44 }, auction: { pitch: 0.16, yaw: -0.4, dist: 40, ty: 5.2, x: 0.46, wide: 1.04 }, candles: { pitch: 0.2, yaw: -0.45, dist: 42, ty: 4.8, x: 0.5, wide: 1.12 }, bell: { pitch: 0.3, yaw: -0.55, dist: 42, ty: 4.4, x: 0.44, wide: 1.1 },
   bank: { pitch: 0.14, yaw: -0.5, dist: 42, ty: 5, x: 0.46, wide: 1.08 }, chain: { pitch: 0.16, yaw: -0.45, dist: 44, ty: 5, x: 0.48, wide: 1.1 }, people: { pitch: 0.34, yaw: -0.25, dist: 42, ty: 1.2, x: 0.48, wide: 1.14 }, money: { pitch: 0.2, yaw: -0.5, dist: 40, ty: 4.4, x: 0.46, wide: 1.06 },
   trophy: { pitch: 0.18, yaw: -0.4, dist: 38, ty: 5.2, x: 0.44 }, books: { pitch: 0.24, yaw: -0.5, dist: 38, ty: 3.6, x: 0.44 }, laptop: { pitch: 0.28, yaw: -0.5, dist: 40, ty: 4.2, x: 0.46, wide: 1.08 },
   rise: { pitch: 0.3, yaw: -0.5, dist: 37, ty: 3.5, x: 0.44, wide: 1.1 },
 }
-const wide = { partners: 1, stream: 1, orbit: 1, columns: 1 } // these fill the screen
-const seat = (name, middle) => { const v = views[name]; if (wide[name]) return { ...v, y: 0, ty: v.ty + (phone() && name === 'partners' ? 3.5 : 0), dist: v.dist * (phone() ? (name === 'partners' ? 1.75 : 1.2) : 1) }; return phone() ? { ...v, x: 0, y: middle ? 0.1 : 0.44, dist: v.dist * 1.85 } : { ...v, y: 0, dist: v.dist * (v.wide || 1), ...(middle ? { x: 0, yaw: -0.2 } : {}) } }
-let spot = ['logo', true]
-export const world = {
-  get art() { return art }, get solid() { return !!gl },
-  show(name, { middle = false, time: s = 1.7 } = {}) {
-    dirty = true; if (sets[name]) loadLogos().catch(console.warn); if (name !== art) { from.set(now); art = name; since = 0; match() }
-    if (spot[0] === name && spot[1] === middle) return
-    spot = [name, middle]; gsap.killTweensOf(cam)
-    if (reduced) Object.assign(cam, seat(name, middle)); else gsap.to(cam, { ...seat(name, middle), duration: s, ease: 'power3.inOut' })
-  },
-  dim(v) { dirty = true; look.dimTo = v },
-  turn(v) { look.turnTo = reduced ? 0 : v },
-  lift(v) { look.liftTo = reduced ? 0 : v }, // the scene travels with the page, at a third of its speed
-  kick(v) { if (!reduced) look.kick = max(-2.2, min(2.2, look.kick + v * 0.5)) }, // a fast scroll tosses the bars
-  tags(list) { tags = list; dirty = true },
-  ready() { loadLogos().catch(console.warn) },
+
+const wide = { partners: 1 }
+// The moment each shape is frozen at, where it is not the usual one.
+const moment = { merger: 9.2, bot: 6, auction: 2.2, money: 6.3, chain: 4, payoff: 2, laptop: 9, podium: 0, report: 3 }
+const seat = (name, asp, small) => { const v = views[name], x = small || wide[name] ? 0 : v.x, room = wide[name] ? (phone() ? 0.98 : 1.65) : small ? 1.28 : 1.6; return { ...v, x, y: 0, dist: v.dist * (small ? 0.92 : v.wide || 1) * max(1, room / asp), ty: v.ty + (wide[name] && phone() ? 1.6 : 0) } }
+
+// One job per canvas on the page.
+const jobs = new Set(), seen = new Float32Array(MAX * F)
+const fill = (data, name, t) => { o = data; for (let i = 0; i < MAX; i++) { k = i * F; arts[name](i, t) } }
+let raf = 0, prev = 0
+const wake = (job) => { if (job) job.stale = true; if (!raf) { prev = performance.now(); raf = requestAnimationFrame(frame) } }
+function frame(at) {
+  raf = 0; if (!gl) return
+  const dt = min(0.05, (at - prev) / 1000 || 0.016); prev = at; let more = false
+  let fresh = 0 // a new shape is drawn once per frame at most, so scrolling never waits for several
+  for (const job of jobs) if (job.stale && job.near) { if (!job.shape && fresh++) { more = true; continue } job.stale = paint(job, dt); more ||= job.stale }
+  if (more) raf = requestAnimationFrame(frame)
 }
+// Bars near the pointer slide aside, lift towards you and light up. Returns whether anything is still settling.
+function paint(job, dt) {
+  const cv = job.canvas, vw = min(w, round(cv.clientWidth * dpr)), vh = min(h, round(cv.clientHeight * dpr)); if (!vw || !vh) return false
+  const p = job.pointer, asp = vw / vh, e = 1 - exp(-dt * 7), v = seat(job.art, asp, job.small || phone()); let moving = 0
+  for (const q of ['x', 'y']) { const to = p.on ? p[q] : 0, d = (to - job.lean[q]) * e; job.lean[q] += d; moving = max(moving, abs(d)) }
+  light.x = job.lean.x; light.y = job.lean.y
+  const c = { ...v, yaw: v.yaw + job.lean.x * 0.18, pitch: max(0.03, v.pitch - job.lean.y * 0.05) }, cy = cos(c.yaw), sy = sin(c.yaw), cp = cos(c.pitch), sp = sin(c.pitch), right = [cy, 0, -sy], up = [-sy * sp, cp, -cy * sp], back = [sy * cp, sp, cy * cp]
+  const rx = (p.x - c.x) * c.dist * FOV * asp, ry = (p.y - c.y) * c.dist * FOV
+  for (let j = 0; j < 3; j++) hand[j] = right[j] * rx + up[j] * ry + back[j] * (3 + 26 * (1 - job.glow)) + (j === 1 ? c.ty : 0)
+  { const d = ((p.on ? 1 : 0) - job.glow) * e; job.glow += d; moving = max(moving, abs(d)) } if (!p.on && job.glow < 0.02) hand[0] = hand[1] = 0, hand[2] = 99
+  if (job.shape !== job.art + open) { job.shape = job.art + open; fill(job.raw, job.art, moment[job.art] ?? 5) } const raw = job.raw; seen.set(raw)
+  const small = job.art === 'logo' ? 0.4 : built[job.art] ? 0.55 : 1
+  for (let i = 0; i < MAX; i++) {
+    const n = i * F, x = raw[n], y = raw[n + 1] - c.ty, z = raw[n + 2], far = c.dist - (x * back[0] + y * back[1] + z * back[2]), dx = ((x * right[0] + y * right[1] + z * right[2]) / (far * FOV) + c.x * asp) - p.x * asp, dy = (x * up[0] + y * up[1] + z * up[2]) / (far * FOV) + c.y - p.y, d = sqrt(dx * dx + dy * dy) || 1
+    const step = ((p.on ? exp(-d * d / 0.075) : 0) - job.pull[i]) * e; job.pull[i] += step; moving = max(moving, abs(step)); const q = job.pull[i]; if (q < 0.004) continue
+    const k1 = small * min(1, 1.3 / max(0.5, raw[n + 3])), away = q * 1.15 * k1, lift = q * 1.7 * k1
+    for (let j = 0; j < 3; j++) seen[n + j] += (right[j] * dx / d + up[j] * dy / d) * away + back[j] * lift
+    seen[n + 8] += q * 0.55 * k1 * (dx > 0 ? 1 : -1); const g = min(1, q * 0.85) * (job.art === 'logo' ? 0.5 : 1); seen[n + 11] += (max(1, raw[n + 11]) - raw[n + 11]) * g; seen[n + 10] *= 1 - g * 0.9
+  }
+  const set = sets[job.art] && (typeof sets[job.art] === 'function' ? sets[job.art]() : sets[job.art])
+  if (set && logos) {
+    const spot = (x, y, z) => { y -= c.ty; const far = c.dist - (x * back[0] + y * back[1] + z * back[2]); return [(x * right[0] + z * right[2]) / (far * FOV * asp) + c.x, (x * up[0] + y * up[1] + z * up[2]) / (far * FOV) + c.y] }
+    logos.forEach((q, i) => {
+      const g = set[i]; q.on = g ? 1 : 0; if (!g) return
+      const [sx, sY] = spot(g[0], g[1], g[2]), dx = (p.x - sx) * asp, dy = p.y - sY, t = (job.turn[i] ||= { hot: 0, rx: 0, ry: 0 }), ease = (n, to) => { const d = (to - t[n]) * e; t[n] += d; moving = max(moving, abs(d)) }
+      ease('hot', p.on ? exp(-(dx * dx + dy * dy) / 0.05) : 0); ease('ry', p.on ? max(-0.6, min(0.6, dx * 0.5)) : 0); ease('rx', p.on ? -max(-0.35, min(0.35, dy * 0.35)) : 0)
+      Object.assign(q, { x: g[0], y: g[1], z: g[2], s: g[3] * (1 + t.hot * 0.14), ry: c.yaw * 0.75 + t.ry, rx: t.rx })
+      const tag = job.tags?.[ORDER[i]]; if (!tag) return
+      const [lx, ly] = spot(g[0], g[1] - g[3] * q.tall * 0.5 - 0.5, g[2]); tag.style.left = (lx + 1) * 50 + '%'; tag.style.top = (1 - ly) * 50 + '%'; tag.hidden = false; tag.classList.toggle('hot', t.hot > 0.5)
+    })
+  }
+  draw(seen, c, vw, vh, !!set)
+  if (cv.width !== vw || cv.height !== vh) { cv.width = vw; cv.height = vh }
+  job.ink.drawImage(canvas, 0, h - vh, vw, vh, 0, 0, vw, vh); return moving > 0.0015
+}
+
+const io = new IntersectionObserver((es) => { for (const e of es) { const job = e.target.job; if (!job) continue; job.near = e.isIntersecting; if (job.near && job.stale) wake() } }, { rootMargin: '60% 0px' })
+const ro = new ResizeObserver((es) => { for (const e of es) if (e.target.job) wake(e.target.job) })
+// Draw a shape into a canvas. live: it answers the pointer over the given area. tags: name labels for the partners' symbols.
+export function shape(cv, { live = null, tags = null } = {}) {
+  const job = { canvas: cv, ink: cv.getContext('2d'), art: cv.dataset.art, small: cv.dataset.fit === 'middle', tags, near: false, stale: true, pointer: { x: 0, y: 0, on: false }, lean: { x: 0, y: 0 }, glow: 0, raw: new Float32Array(MAX * F), pull: new Float32Array(MAX), turn: [] }
+  cv.job = job; jobs.add(job); io.observe(cv); ro.observe(cv); if (sets[job.art]) loadLogos().then(() => wake(job)).catch(console.warn)
+  const move = (e) => { if (reduced || e.pointerType === 'touch') return; const b = cv.getBoundingClientRect(); job.pointer.x = ((e.clientX - b.left) / b.width) * 2 - 1; job.pointer.y = 1 - ((e.clientY - b.top) / b.height) * 2; job.pointer.on = true; wake(job) }, out = () => { if (job.pointer.on) { job.pointer.on = false; wake(job) } }
+  live?.addEventListener('pointermove', move); live?.addEventListener('pointerleave', out)
+  return { set(art) { if (job.art === art) return; job.art = art; job.pull.fill(0); wake(job) }, destroy() { jobs.delete(job); io.unobserve(cv); ro.unobserve(cv); cv.job = null } }
+}
+export const solid = () => !!gl
 try { init() } catch (e) { gl = null; console.warn(e) }
-size(); fill(now, 'logo', time); Object.assign(cam, seat('logo', true)); cam.dist *= reduced ? 1 : 1.5
-addEventListener('resize', () => { size(); gsap.killTweensOf(cam); Object.assign(cam, seat(...spot)); dirty = true })
+size()
+addEventListener('resize', () => { size(); jobs.forEach(wake) })
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null })
-canvas.addEventListener('webglcontextrestored', () => { logos = null; asked = false; init(); size(); if (sets[art]) loadLogos() })
-const aim = (e) => { if (reduced) return; pointer.x = (e.clientX / W) * 2 - 1; pointer.y = 1 - (e.clientY / H) * 2; pointer.on = true; if (e.pointerType === 'mouse') { mouse.x = pointer.x; mouse.y = pointer.y } }
-addEventListener('pointermove', aim); addEventListener('pointerdown', (e) => { aim(e); if (!reduced) rings.push({ x: pointer.x, y: pointer.y, t: time }) })
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (e.pointerType !== 'mouse') pointer.on = false })
-document.documentElement.addEventListener('pointerleave', () => { mouse.x = mouse.y = 0; pointer.on = false })
-requestAnimationFrame(frame)
+canvas.addEventListener('webglcontextrestored', () => { logos = null; asked = null; init(); size(); jobs.forEach((j) => { if (sets[j.art]) loadLogos().then(() => wake(j)); wake(j) }) })

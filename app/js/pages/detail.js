@@ -1,12 +1,11 @@
 // The full page of one event or one course.
 import { events, courses, verticals, status } from '../data.js'
 import { cta } from '../cta.js'
-import { facts, when, head } from '../parts.js'
+import { facts, when, head, lead, draw } from '../parts.js'
 import { label } from '../vertical.js'
 import { foot } from '../foot.js'
 import { setDay } from '../world.js'
-import gsap from '../../vendor/gsap/index.js'
-import { el, reduced, reveal, words } from '../util.js'
+import { el } from '../util.js'
 
 const table = (title, rows) => rows.length ? `<div><h2>${title}</h2><dl class="table">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>` : ''
 const eventParts = (e) => {
@@ -20,32 +19,13 @@ const courseParts = (c) => {
 }
 const artOf = (e) => e.art || (e.daily && status(e).state === 'live' ? 'steps' : verticals.find((v) => v.id === e.v[0]).art)
 
-export const detail = (kind) => (ctx, id) => {
-  const all = kind === 'event' ? events : courses, list = kind + 's'
-  let e = all.find((q) => q.id === id), call, seen
-  const node = el(`<section class="page detail"><div class="lead scene" data-art="${artOf(e)}"><div class="words" data-scrub></div></div><div class="rest"></div></section>`)
+export const detail = (kind) => (id) => {
+  const all = kind === 'event' ? events : courses, list = kind + 's', e = all.find((q) => q.id === id), next = all[(all.indexOf(e) + 1) % all.length], call = cta(e)
   if (e.daily) setDay(status(e).day)
-  const lead = node.querySelector('.lead'), box = node.querySelector('.words'), rest = node.querySelector('.rest')
-  function fill() {
-    call?.stop(); seen?.disconnect()
-    const next = all[(all.indexOf(e) + 1) % all.length]
-    if (e.daily) setDay(status(e).day)
-    box.innerHTML = `<a class="back" href="#${list}">All ${list}</a><h1>${e.name}</h1><div class="meta">${label(e.v)}<span>${kind === 'event' ? when(e) : e.length}</span></div><p>${e.about}</p>${facts(e.facts)}`
-    call = cta(e); box.append(call.node); call.start()
-    rest.innerHTML = (kind === 'event' ? eventParts(e) : courseParts(e)) + `<a class="next-up" href="#${list}-${next.id}"><span>Next ${kind}</span><b>${next.name}${next.year ? ' ' + next.year : ''}</b></a>` + foot()
-    document.title = `${e.name} ${e.year || ''}`.trim() + ' · FEC'
-    words(box.querySelector('h1'), 0.05)
-    seen = reveal(node, '.words > :not(h1), .head h2, .head p, .head .filter, .sides h2, .steps > li, .sides > div, .syllabus > li, .foot h2, .foot .btn, .foot-line')
-  }
-  const keys = (k) => { if (k.key === 'Escape') location.hash = '#' + list }
-  return {
-    node, get id() { return e.id },
-    mount() { fill(); addEventListener('keydown', keys) },
-    async swap(next) {
-      e = all.find((q) => q.id === next)
-      await gsap.to([box, rest], { opacity: 0, duration: reduced ? 0 : 0.3, ease: 'power2.in' })
-      node.scrollTop = 0; lead.dataset.art = artOf(e); fill(); gsap.set([box, rest], { opacity: 1 }); ctx.rescene()
-    },
-    destroy() { removeEventListener('keydown', keys); call.stop(); seen?.disconnect() },
-  }
+  const node = el(`<section class="page detail">
+    ${lead(artOf(e), `<h1>${e.name}</h1><div class="meta">${label(e.v)}<span>${kind === 'event' ? when(e) : e.length}</span></div><p>${e.about}</p>${facts(e.facts)}`)}
+    ${kind === 'event' ? eventParts(e) : courseParts(e)}
+    <a class="next-up" href="#${list}-${next.id}"><span>Next ${kind}</span><b>${next.name}${next.year ? ' ' + next.year : ''}</b></a>${foot()}</section>`)
+  node.querySelector('.words').append(call.node); let figs
+  return { node, title: `${e.name} ${e.year || ''}`.trim(), mount() { call.start(); figs = draw(node) }, destroy() { call.stop(); figs.destroy() } }
 }

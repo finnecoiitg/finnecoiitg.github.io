@@ -1,11 +1,12 @@
-import gsap from '../vendor/gsap/index.js'
-import { events, courses, verticals, projects } from './data.js'
+import { events, courses, verticals, projects, headline, status } from './data.js'
 import { markSVG } from './logo.js'
-import { world } from './world.js'
-import { scenes } from './scenes.js'
+import { solid } from './world.js'
+import { cta } from './cta.js'
 import { glide } from './glide.js'
-import { reveal, reduced } from './util.js'
+import { el } from './util.js'
 import { home } from './pages/home.js'
+import { about } from './pages/about.js'
+import { achievementsPage } from './pages/achievements.js'
 import { team } from './pages/team.js'
 import { vertical } from './pages/vertical.js'
 import { eventsPage } from './pages/events.js'
@@ -13,88 +14,69 @@ import { detail } from './pages/detail.js'
 import { coursesPage } from './pages/courses.js'
 import { projectsPage } from './pages/projects.js'
 
-const stage = document.getElementById('stage'), bar = document.querySelector('.bar'), menu = document.querySelector('.menu')
-document.querySelector('.bar-logo').innerHTML = markSVG
-const make = { home, team, vertical, events: eventsPage, event: detail('event'), courses: coursesPage, course: detail('course'), projects: projectsPage }
+const stage = document.getElementById('stage'), bar = document.querySelector('.bar'), menu = bar.querySelector('.menu'), back = bar.querySelector('.back')
+const make = { home, about, achievements: achievementsPage, team, vertical, events: eventsPage, event: detail('event'), courses: coursesPage, course: detail('course'), projects: projectsPage }
 const parent = { vertical: 'team', event: 'events', course: 'courses' }
-const titles = { home: 'Finance and Economics Club, IIT Guwahati', team: 'Team · FEC', events: 'Events · FEC', courses: 'Courses · FEC', projects: 'Projects · FEC' }
-const ctx = { scenes: null, rescene() { ctx.scenes?.stop(); ctx.scenes = scenes(page.node); ctx.scenes.sync() } }
-let page, name, busy = true, listTop = 0, unglide
+const titles = { about: 'About the club', achievements: 'Achievements', team: 'Team', events: 'Events', courses: 'Courses', projects: 'Projects' }
+bar.querySelector('.bar-logo').innerHTML = markSVG
+document.documentElement.classList.toggle('no3d', !solid())
 
-function parse() { // #team, #team-quant, #events, #events-quantstorm-2026, #courses-blockbase, #projects-pair-trading
+function parse() { // #about, #team-quant, #events-quantstorm-2026, #courses-blockbase, #projects-pair-trading
   const [, a, b] = location.hash.match(/^#([a-z]+)(?:-(.+))?$/) || []
   const has = (list) => list.some((q) => q.id === b)
   if (a === 'events' && has(events)) return { name: 'event', id: b }
   if (a === 'courses' && has(courses)) return { name: 'course', id: b }
   if (a === 'team' && has(verticals)) return { name: 'vertical', id: b }
   if (a === 'projects') return { name: a, id: has(projects) ? b : undefined }
-  return ['team', 'events', 'courses'].includes(a) ? { name: a } : { name: 'home' }
+  return titles[a] ? { name: a } : { name: 'home' }
 }
 
-function mount(to) {
-  unglide?.(); page?.destroy(); stage.replaceChildren(); page = null
-  const next = make[to.name](ctx, to.id)
-  stage.append(next.node); page = next; name = to.name; unglide = glide(next.node)
-  if (titles[name]) document.title = titles[name]
-  if (next.title) document.title = next.title + ' · FEC'
-  next.mount(); ctx.rescene()
-  next.node.addEventListener('scroll', () => {
-    bar.classList.toggle('solid', next.node.scrollTop > 60)
-  }, { passive: true })
-  bar.classList.remove('solid')
-  bar.querySelectorAll('nav a').forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + (parent[name] || name))); here()
+/* ---- Going back to the exact spot. Every step of the visit gets a key in the browser's history. Under that key we
+   keep how far down the page was, plus its slide or filter. Works for our Back button, the browser's own, and reloads. ---- */
+const STORE = 'fec-places'
+let page, step, places = {}
+try { places = JSON.parse(sessionStorage.getItem(STORE)) || {} } catch {}
+try { history.scrollRestoration = 'manual' } catch {}
+const save = () => { if (page && step) places[step.key] = { y: scrollY, ...page.keep?.() }; try { sessionStorage.setItem(STORE, JSON.stringify(places)) } catch {} }
+function arrive(to) { // the step we are on now: a known one if we came back to it, otherwise a new one
+  const known = history.state?.key ? history.state : null
+  step = known || { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), depth: step ? step.depth + 1 : 0, from: step?.title }
+  step.title = page.title || titles[to.name] || 'Home'
+  try { history.replaceState(step, '') } catch {}
+  return known && places[known.key]
 }
 
-const here = () => { const a = bar.querySelector('nav a[aria-current]'), i = bar.querySelector('.here'); i.style.width = a.offsetWidth + 'px'; i.style.transform = `translateX(${a.offsetLeft}px)` } // the light behind the current page's link slides across
-const wait = (s) => new Promise((r) => setTimeout(r, reduced ? 0 : s * 1000))
-const box = ({ left, top, width, height }) => ({ left, top, width, height })
-const whole = () => ({ left: 0, top: 0, width: innerWidth, height: innerHeight })
-async function grow(from, to, card) { // a card opens into its own page with its picture, and folds back
-  const n = document.createElement('div'), pic = card.querySelector('canvas[data-done]'); n.className = 'grow'
-  if (pic) { const c = pic.cloneNode(); c.getContext('2d').drawImage(pic, 0, 0); n.append(c) }
-  document.body.append(n)
-  await gsap.fromTo(n, box(from), { ...box(to), duration: reduced ? 0.01 : 0.7, ease: 'expo.inOut' })
-  return () => gsap.to(n, { opacity: 0, duration: reduced ? 0 : 0.45, onComplete: () => n.remove() })
+// What is on now: the open registration or the running course. It sits at the foot of the first screen, or at the top
+// of any other page, and stays under the menu once you scroll past it.
+let strip
+function now(to) {
+  strip?.stop(); strip = null
+  const e = headline(); if (!e || e.id === to.id) return null
+  const s = status(e), node = el(`<aside class="now" aria-label="Current event"><p class="now-name"><span>${s.state === 'soon' ? 'Coming next' : 'Happening now'}</span><a href="#${e.daily ? 'courses' : 'events'}-${e.id}">${e.name}</a></p></aside>`)
+  strip = cta(e); node.append(strip.node); strip.start(); return node
 }
 
-async function go() {
-  if (busy) return
-  const to = parse()
-  if (to.name === name && to.id === page.id) return
-  busy = true; setMenu(false)
-  try {
-    if (to.name === name && page.swap) await page.swap(to.id)
-    else if (parent[to.name] === name && page.source?.(to.id)) {
-      listTop = page.node.scrollTop
-      const card = page.source(to.id), done = await grow(card.getBoundingClientRect(), whole(), card)
-      mount(to); done()
-    } else if (parent[name] === to.name && name !== 'vertical') {
-      const id = page.id
-      reveal.off = true; mount(to); reveal.off = false
-      page.node.scrollTop = listTop; listTop = 0
-      const from = page.source(id) || page.node.querySelector(`[data-id="${id}"]`)
-      let r = from.getBoundingClientRect()
-      if (r.top > innerHeight - 40 || r.bottom < 40) { from.scrollIntoView({ block: 'center' }); r = from.getBoundingClientRect() }
-      ctx.scenes.sync(); (await grow(whole(), r, from))()
-    } else if (to.name === 'vertical' && name === 'team' || name === 'vertical' && to.name === 'team') { // the same formation stays on screen
-      const id = to.id || page.id; await gsap.to(stage, { opacity: 0, duration: reduced ? 0 : 0.35 }); mount(to)
-      if (to.name === 'team') { page.node.querySelector('#v-' + id)?.scrollIntoView(); ctx.scenes.sync() }
-      gsap.to(stage, { opacity: 1, duration: reduced ? 0 : 0.6 })
-    } else { // the page clears, the bars gather into the FEC mark, then fly to the next page's formation
-      await gsap.to(stage, { opacity: 0, duration: reduced ? 0 : 0.3, ease: 'power2.in' })
-      world.dim(0); world.turn(0); world.lift(0); world.show('logo', { middle: true, time: 1 })
-      await wait(1.15)
-      mount(to)
-      gsap.to(stage, { opacity: 1, duration: reduced ? 0 : 0.35 })
-    }
-  } finally { busy = false }
-  go() // catch up if the address changed mid-move
+function show() {
+  save()
+  const to = parse(); page?.destroy(); setMenu(false)
+  page = make[to.name](to.id)
+  const kept = arrive(to), top = now(to), spot = page.node.querySelector('.now-here')
+  if (top) spot ? spot.replaceWith(top) : page.node.prepend(top)
+  stage.replaceChildren(page.node)
+  document.title = to.name === 'home' ? 'Finance and Economics Club, IIT Guwahati' : step.title + ' · FEC'
+  bar.querySelectorAll('nav a').forEach((a) => { if (a.hash === '#' + (parent[to.name] || to.name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') })
+  const up = parent[to.name]
+  back.hidden = !step.depth && !up; back.href = '#' + (up || 'home'); back.title = 'Back to ' + (step.depth ? step.from : titles[up])
+  scrollTo(0, 0); page.mount(kept)
+  if (kept) { scrollTo(0, kept.y); document.fonts.ready.then(() => { if (Math.abs(scrollY - kept.y) > 2 && !show.moved) scrollTo(0, kept.y) }) }
 }
 
+back.addEventListener('click', (e) => { if (step.depth && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); history.back() } })
+document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#"]'); if (a && a !== back && a.hash === (location.hash || '#home')) { e.preventDefault(); setMenu(false); scrollTo(0, 0) } }) // already here: go to the top
 const setMenu = (on) => { document.body.classList.toggle('menu-open', on); menu.setAttribute('aria-expanded', on); menu.textContent = on ? 'Close' : 'Menu' }
 menu.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')))
-bar.querySelector('nav').addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false) })
 addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false) })
-addEventListener('hashchange', go); addEventListener('resize', here); document.fonts.ready.then(here)
+for (const t of ['wheel', 'touchstart', 'keydown']) addEventListener(t, () => { show.moved = true }, { passive: true, once: true })
+addEventListener('hashchange', show); addEventListener('pagehide', save)
 
-mount(parse()); busy = false
+glide(); show()

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Finance and Economics Club, IIT Guwahati</title>
-  <meta name="claude:search" content="Website of the Finance and Economics Club, IIT Guwahati, with home, team, events, courses and projects pages. Visitors follow the course running now with a live countdown, filter events and courses by the club's four verticals, and play with small working models of the club's projects. Black, white and green, over a softly lit 3D scene whose bars fly from the club logo into a trading bot, merging companies, a bank and other shapes that match each event.">
+  <meta name="claude:search" content="Website of the Finance and Economics Club, IIT Guwahati, with about, home, team, events, courses, projects and achievements pages. Visitors follow the event or course running now with a live countdown, filter events, courses and projects by the club's five verticals, check each achievement at its source, and play with small working models of the club's projects. Black, white and green, with still 3D shapes that lean towards the cursor.">
   <meta name="description" content="Competitions, free courses and projects from the Finance and Economics Club, IIT Guwahati.">
   <meta name="theme-color" content="#060907">
   <link rel="icon" href="./app/icon.svg">
@@ -16,36 +16,36 @@
   <link rel="modulepreload" href="./app/js/main.js">
   <link rel="modulepreload" href="./app/js/util.js">
   <link rel="modulepreload" href="./app/js/logo.js">
-  <link rel="modulepreload" href="./app/js/scenes.js">
-  <link rel="modulepreload" href="./app/js/glide.js">
+  <link rel="modulepreload" href="./app/js/cta.js">
   <link rel="modulepreload" href="./app/js/parts.js">
   <link rel="modulepreload" href="./app/js/vertical.js">
-  <link rel="modulepreload" href="./app/js/cta.js">
+  <link rel="modulepreload" href="./app/js/glide.js">
   <link rel="modulepreload" href="./app/js/foot.js">
   <link rel="modulepreload" href="./app/js/demos.js">
-  <link rel="modulepreload" href="./app/js/pages/courses.js">
-  <link rel="modulepreload" href="./app/js/pages/detail.js">
-  <link rel="modulepreload" href="./app/js/pages/events.js">
   <link rel="modulepreload" href="./app/js/pages/home.js">
-  <link rel="modulepreload" href="./app/js/pages/projects.js">
+  <link rel="modulepreload" href="./app/js/pages/about.js">
+  <link rel="modulepreload" href="./app/js/pages/achievements.js">
   <link rel="modulepreload" href="./app/js/pages/team.js">
   <link rel="modulepreload" href="./app/js/pages/vertical.js">
-  <link rel="modulepreload" href="./app/vendor/gsap/index.js">
-  <link rel="modulepreload" href="./app/vendor/gsap/gsap-core.js">
-  <link rel="modulepreload" href="./app/vendor/gsap/CSSPlugin.js">
+  <link rel="modulepreload" href="./app/js/pages/events.js">
+  <link rel="modulepreload" href="./app/js/pages/detail.js">
+  <link rel="modulepreload" href="./app/js/pages/courses.js">
+  <link rel="modulepreload" href="./app/js/pages/projects.js">
 </head>
 <body>
-  <canvas id="world" aria-hidden="true"></canvas>
   <header class="bar">
     <a class="bar-logo" href="#home" aria-label="FEC, home"></a>
-    <button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav id="nav" aria-label="Main"><i class="here" aria-hidden="true"></i>
+    <a class="back" href="#home" hidden>Back</a>
+    <nav id="nav" aria-label="Main">
+      <a href="#about">About</a>
       <a href="#home">Home</a>
       <a href="#team">Team</a>
       <a href="#events">Events</a>
       <a href="#courses">Courses</a>
       <a href="#projects">Projects</a>
+      <a href="#achievements">Achievements</a>
     </nav>
+    <button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
   </header>
   <main id="stage"><noscript>Finance and Economics Club, IIT Guwahati. Please turn on JavaScript to see this site.</noscript></main>
   <script type="module" src="./app/js/main.js"></script>
