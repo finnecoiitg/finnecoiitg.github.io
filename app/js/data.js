@@ -1,6 +1,6 @@
 // ALL CONTENT LIVES IN THIS FILE. Edit it on GitHub and the site updates; there is no build step.
 //
-// Every event, course, project and book has  v: [...]  naming its verticals: quant, capital, defi, trading.
+// Every event, course, project and book has  v: [...]  naming its verticals: quant, capital, defi, trading, content.
 // It then shows up under those verticals by itself.
 //
 // Everywhere:  line = one sentence for the homepage slide,  about = the description on cards and pages.
@@ -15,31 +15,59 @@
 //   art            : the 3D shape that stands for it. Pick the one that says what the event is about:
 //                    bot (trading bot), merger (two companies joining), payoff (option payoff), hedge (umbrella over coins),
 //                    report (case report), auction (pixel art and hammer), candles, bell, bank, chain, people, money,
-//                    trophy, books, laptop, podium, steps, rise, logo. They are built in world.js.
+//                    trophy, books, laptop, poster, podium, steps, rise, logo. They are built in world.js.
 //   slide          : true to show it on the homepage
 // The button changes by itself: Coming soon, then Register now, then View on Unstop.
 
 
 export const intro = 'We are the finance club of IIT Guwahati. Since 2014 we have taught markets from the ground up, run national competitions, and built things that trade, value and settle.'
 
-// The full-screen lines on the homepage. art: the 3D formation behind each one.
+// The three figures on the homepage.
+export const summary = [
+  ['8,885', 'registrations for our last four competitions'],
+  ['₹5,00,000', 'in prize pools in 2026'],
+  ['7', 'companies have sponsored our events'],
+]
+// What people say, on the homepage under Events, Courses or Projects. Real words only, with the person's consent:
+//   { about: 'events', quote: 'What they said.', name: 'Full name', role: 'QuantStorm 2026, IIT Delhi' }
+// Nothing is shown until there is at least one.
+export const testimonials = []
+
+// The story on the About page. art: the 3D shape beside each one.
 export const proud = [
   { big: '8,885', text: 'registrations for our last four competitions', small: 'QuantStorm, MnAnalyse and the Options Hackathon, on Unstop, 2025 and 2026.', art: 'people' },
   { big: 'Jane Street and Optiver', text: 'title sponsors of QuantStorm 2026', small: 'With QRT as associate sponsor. We ran it with the quant clubs of IIT Delhi and IIT Bombay.', art: 'floor' },
   { big: '₹5,00,000', text: 'in prize pools in one year', small: 'Across three national competitions in 2026.', art: 'money' },
-  { big: 'Bronze', text: 'at Inter IIT 2022', small: 'One of several Inter IIT medals won by our Quant team.', art: 'podium' },
+  { big: 'Gold and bronze', text: 'at the Inter IIT Tech Meet', small: 'Gold in 2023 and bronze in 2022, for work in quantitative finance.', art: 'podium', link: ['#achievements', 'See our achievements'] },
 ]
 export const facts4 = [
   ['2014', 'The year we began'],
   ['100+', 'Institutions that have sent people to our events'],
-  ['7', 'Free courses, open to anyone'],
+  ['8', 'Free courses, open to anyone'],
   ['1', 'Mutual fund, run by students'],
 ]
 // Each partner's 3D symbol is in shapes.js under the same first word.
 export const partners = [
   ['jane', 'Jane Street', 'Title sponsor, QuantStorm'], ['optiver', 'Optiver', 'Title sponsor, QuantStorm'], ['qrt', 'QRT', 'Associate sponsor, QuantStorm'],
-  ['upstox', 'Upstox', 'Fundamental Analysis Bootcamp'], ['aqua', 'AQUA', 'Options Hackathon'], ['finshots', 'Finshots', ''], ['sapiens', 'Skilled Sapiens', ''],
+  ['upstox', 'Upstox', 'Fundamental Analysis Bootcamp'], ['aqua', 'AQUA', 'Options Hackathon'], ['finshots', 'Finshots', 'Prize partner, MnAnalyse'], ['sapiens', 'Skilled Sapiens', 'Prize partner, MnAnalyse'],
   ['iitb', 'Quant Club, IIT Bombay', 'Partner club, QuantStorm'], ['qatc', 'QATC, IIT Delhi', 'Partner club, QuantStorm'],
+]
+
+// won: by our members. hosted: at our events. ran: events themselves.
+// img: a file in app/img with its width and height, or leave it out. link: where anyone can check it.
+const li = 'https://www.linkedin.com/posts/', mna = li + 'finance-and-economics-club-iitg_mnanalyse2026-financeandeconomicsclub-activity-7498645985670299648-x6I2'
+export const achievements = [
+  { group: 'won', rank: 'Gold', name: 'Inter IIT Tech Meet', year: '2023', text: 'First among 19 IITs in the QuantInsti problem on price-action trading in Indian equities, as announced by the club.',
+    img: ['inter-iit-2023-report.webp', 799, 1130, 'First page of the team’s report on price-action trading'], link: [li + 'harshkatara_this-a-moment-of-celebration-for-me-and-my-activity-7030806130142420992-zayW', 'Announcement on LinkedIn'] },
+  { group: 'won', rank: '5th in the world', name: 'Creative Shock', year: '2022', text: 'The best finish by an IIT Guwahati team in this social business competition. Rethyam Gupta, Himank Gupta, Shashwat Pandey and Khushi Tongia.',
+    img: ['creative-shock-2022.webp', 900, 887, 'Creative Shock, social business conference'], link: [li + 'finance-and-economics-club-iitg_business-opportunity-team-activity-6993309005100003329-aeeE', 'Announcement on LinkedIn'] },
+  { group: 'won', rank: 'Bronze', name: 'Inter IIT Tech Meet', year: '2022', text: 'Won by the Quant team.', link: ['https://github.com/finnecoiitg/finnecoiitg.github.io/blob/88da1705abedbed147290e1fcaf115d4e8baf2e6/teams.html', 'Club website, December 2022'] },
+  { group: 'hosted', rank: 'Winners', name: 'MnAnalyse', year: '2026', text: 'Team Marvel won: Bhumi Malhotra, Arya Asthana, Jahnavi Singh and Divya Gupta. Provider came second, Pain and Company third.',
+    img: ['mnanalyse-2026-results.webp', 900, 1125, 'MnAnalyse 2026 results poster'], link: [mna, 'Results on LinkedIn'] },
+  { group: 'hosted', rank: 'Second place', name: 'Options Hackathon', year: '2026', text: 'Team Last Commit from Nirma University: Preetansh Devpura, Aditya Jain, Vraj Talati and Jenil Paghdar.', link: ['https://cse.nirmauni.ac.in/?p=14513', 'Nirma University’s report'] },
+  { group: 'ran', rank: '2,118 registered', name: 'QuantStorm', year: '2026', text: 'Run with the quant clubs of IIT Delhi and IIT Bombay. Jane Street and Optiver were title sponsors.',
+    img: ['quantstorm-2026.webp', 900, 1125, 'QuantStorm 2026 poster with its sponsors'], link: ['https://unstop.com/hackathons/quantstorm-iit-guwahati-1733840', 'Listing on Unstop'] },
+  { group: 'ran', rank: '3,075 registered', name: 'MnAnalyse', year: '2025', text: 'Our biggest event so far by registrations.', link: ['https://unstop.com/competitions/mnanalyse-2025-premier-mergers-acquisitions-case-competition-iit-guwahati-1528026', 'Listing on Unstop'] },
 ]
 
 // people: [['Name', 'Role'], ...] appears on the vertical's page once filled in.
@@ -66,6 +94,12 @@ export const verticals = [
     id: 'trading', name: 'Trading', art: 'candles',
     about: 'Trading turns a view on the market into rules. The team designs strategies, backtests them and writes bots to run them.',
     work: [['Strategies', 'Spreads, straddles and when each one pays'], ['Backtesting', 'Checking an idea against past prices'], ['Bots', 'Code that makes a market without you']],
+    people: [],
+  },
+  {
+    id: 'content', name: 'Content and Design', art: 'poster',
+    about: 'Content and Design explains finance to everyone else. The team writes our blog, runs our Instagram and LinkedIn, and gives every event its look.',
+    work: [['Writing', 'Essays on markets and the economy, on Medium'], ['Social media', 'Short, clear posts on Instagram and LinkedIn'], ['Design', 'Posters, results and everything you see around an event']],
     people: [],
   },
 ]
@@ -98,7 +132,7 @@ export const events = [
     facts: [['Registered', '2,221'], ['Prize pool', '₹2,00,000'], ['Team size', '3 to 5']],
     rounds: [['1 Aug', 'Quiz', 'An online test of what you know about mergers and acquisitions.'], ['14 Aug', 'Case report', 'Analyse a real M&A case and submit a detailed report.'], ['17 Aug', 'Final', 'The top ten teams present online. Judged on insight, depth and clarity.']],
     prizes: [['Winner', '₹20,500'], ['Second', '₹12,500'], ['Third', '₹7,500'], ['Next 20 teams', 'Uplearn subscriptions']],
-    who: 'College students from any discipline. Teams can mix colleges.', results: [],
+    who: 'College students from any discipline. Teams can mix colleges.', results: [['Winner', 'Team Marvel'], ['Second', 'Provider'], ['Third', 'Pain and Company']],
   },
   {
     id: 'options-hackathon-2026', name: 'Options Hackathon', kind: 'Hackathon', year: '2026', v: ['quant', 'trading'], art: 'hedge', slide: true,
@@ -109,7 +143,7 @@ export const events = [
     facts: [['Registered', '1,471'], ['Prize pool', '₹50,000'], ['Team size', '2 to 4']],
     rounds: [['9 Jan', 'Problem released', 'A problem set on option pricing, the Greeks and basic hedging.'], ['16 Jan', 'Solutions due', 'Send a document, slides or code. Clear reasoning matters most.'], ['20 Jan', 'Final', 'The top ten teams present to a panel and take questions.']],
     prizes: [['Winner', '₹22,500'], ['Second', '₹15,000'], ['Third', '₹12,500']],
-    who: 'Students from any discipline. Teams can mix colleges.', results: [],
+    who: 'Students from any discipline. Teams can mix colleges.', results: [['Second', 'Team Last Commit']],
   },
   {
     id: 'mnanalyse-2025', name: 'MnAnalyse', kind: 'Case competition', year: '2025', v: ['capital'], art: 'report',
@@ -134,7 +168,7 @@ export const events = [
 
 // syllabus: [['Title', 'What it covers'], ...], one per day.
 // Give a course  daily: { start, days }  and it leads the Courses page while it runs, with a
-// countdown to the next day. It also takes the homepage strip when no registration is dated.
+// countdown to the next day. It also takes the strip under the menu when no registration is dated.
 export const courses = [
   {
     id: 'introductory-options', name: 'Introductory Options', length: '14 days', v: ['quant', 'trading'],
@@ -142,6 +176,13 @@ export const courses = [
     facts: [['Level', 'Beginner'], ['Each day', '2 or 3 topics'], ['Checkpoints', '2, in Python']],
     url: 'https://finnecoiitg.github.io/introductory-options-2026/', daily: { start: '2026-12-23T09:00:00+05:30', days: 14 },
     syllabus: [['Introduction to derivatives', 'What derivatives are, forwards and futures, swaps'], ['Options and key terms', 'Terminology, types of options, mark-to-market'], ['Calls, puts and payoffs', 'Payoff diagrams and moneyness'], ['American and exotic options', 'Early exercise, exotics, put-call parity'], ['Pricing and the binomial model', 'How an option gets its price'], ['Black-Scholes-Merton', 'The model and a summary of pricing'], ['Checkpoint 1', 'Python assignment and quiz'], ['Delta and Gamma', 'How the price follows the stock'], ['Theta, Vega and volatility', 'Time decay and implied volatility'], ['Bullish spreads', 'Bull call, bull put, call ratio back spread'], ['Bearish spreads', 'Bear put, bear call, put ratio back spread'], ['Straddles and strangles', 'Trading movement in either direction'], ['Butterflies and max pain', 'Betting on calm, and max pain theory'], ['Checkpoint 2', 'Python assignment and quiz']],
+  },
+  {
+    id: 'profit-plus', name: 'Profit+', length: '6 days', v: ['trading'], art: 'candles',
+    about: 'A first course in trading, for people who have never placed a trade. It goes from how markets work to managing risk and your own nerves, and ends with a strategy you present. First run in September 2026.',
+    facts: [['Level', 'Beginner'], ['Ends with', 'A trading challenge']],
+    url: 'https://profitplus-fec.vercel.app/',
+    syllabus: [['Market foundation', 'How markets and trading work'], ['Technical analysis', 'Candlesticks, support, resistance and indicators'], ['Trading strategy', 'Turning a view into rules'], ['Risk management', 'Stop-losses and position sizing'], ['Trading psychology', 'Discipline when money is at stake'], ['Final challenge', 'Build a strategy and present it']],
   },
   {
     id: 'fundamental-analysis-bootcamp', name: 'Fundamental Analysis Bootcamp', length: '15 days', v: ['capital'], art: 'report',
@@ -249,7 +290,7 @@ export function status(e, now = Date.now()) {
   return { state: 'soon', label: '', button: 'Coming soon', until: null }
 }
 export const liveCourse = () => courses.find((c) => c.daily && status(c).state === 'live')
-// The homepage strip: open registration first, then a dated opening, then the running course.
+// The strip under the menu: open registration first, then a dated opening, then the running course.
 export function headline() {
   const all = events.map((e) => ({ e, s: status(e) })).sort((a, b) => (a.s.until || Infinity) - (b.s.until || Infinity))
   return (all.find((q) => q.s.state === 'open') || all.find((q) => q.s.state === 'soon' && q.s.until))?.e || liveCourse() || all.find((q) => q.s.state === 'soon')?.e || null

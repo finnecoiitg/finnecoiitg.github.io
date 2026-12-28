@@ -1,5 +1,5 @@
 // Small working models for the Projects page. All prices are made up on the spot.
-import { el, reduced } from './util.js'
+import { el } from './util.js'
 
 const { sin, max, min, exp, log, sqrt, abs, PI, floor, random, cos } = Math
 const G = '#63bb54', W = '#f3f6f1', D = 'rgba(243,246,241,.16)', T = 'rgba(243,246,241,.62)'
@@ -20,6 +20,7 @@ const kinds = {
       start()
       return { reset: start, draw(x, w, h, dt) {
         t += dt; if (paths.length < 90 && t > 0.03) { t = 0; paths.push({ p: one(), k: 0 }) } else if (n < 6000) for (let i = 0; i < 25; i++) one()
+        if (x.unseen) { paths.forEach((q) => { q.k = 1 }); return }
         const R = w - 14, y = (s) => h * 0.55 - ((s - 100) / 100) * h * 0.62
         line(x, [[0, y(100)], [R, y(100)]], D, 1)
         paths.forEach((q) => { q.k = min(1, q.k + dt * 1.6); const m = max(2, floor(q.k * 61)), e = q.p.slice(0, m), avg = q.p.reduce((a, b) => a + b, 0) / 61; x.globalAlpha = q.k < 1 ? 1 : 0.34; line(x, e.map((s, i) => [(i / 60) * R, y(s)]), avg > 100 ? G : W, q.k < 1 ? 1.8 : 1) }); x.globalAlpha = 1
@@ -110,7 +111,7 @@ function chain(host) {
   const run = async () => {
     let prev = '0'; const seals = []
     for (const i of inputs) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(prev + i.value)); prev = [...new Uint8Array(b)].map((n) => n.toString(16).padStart(2, '0')).join(''); seals.push(prev) }
-    let broke = 0; seals.forEach((s, i) => { out[i].textContent = s.slice(0, 28); if (old[i] && old[i] !== s) { broke++; out[i].classList.remove('hit'); void out[i].offsetWidth; out[i].classList.add('hit') } })
+    let broke = 0; seals.forEach((s, i) => { out[i].textContent = s.slice(0, 28); if (old[i] && old[i] !== s) { broke++ } out[i].classList.toggle('hit', !!old[i] && old[i] !== s) })
     if (broke) host.querySelector('.readout').textContent = broke === 1 ? '1 seal changed' : `${broke} seals changed`
     old = seals
   }
@@ -118,20 +119,20 @@ function chain(host) {
   return { destroy() {} }
 }
 
+const nothing = () => {}, blank = new Proxy({}, { get: () => nothing, set: () => true }) // steps nobody sees are worked out but not drawn
 export function demo(kind, host) {
   if (kind === 'chain') return chain(host)
   const k = kinds[kind]
   host.append(el('<canvas aria-hidden="true"></canvas>'), el('<p class="readout"></p>'), el(`<div class="controls">${k.controls}</div>`))
   const cv = host.querySelector('canvas'), x = cv.getContext('2d'), out = host.querySelector('.readout'), input = {}
   host.querySelectorAll('input').forEach((i) => { input[i.id.slice(2)] = i })
-  const m = k.make((id) => +input[id].value); let raf, seen = false, prev = 0, w = 0, h = 0, said = 0
+  const m = k.make((id) => +input[id].value); let raf = 0, w = 0, h = 0
   const size = () => { const r = min(devicePixelRatio, 2); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * r; cv.height = h * r; x.setTransform(r, 0, 0, r, 0, 0) }
-  const paint = (dt) => { if (!w) return; x.clearRect(0, 0, w, h); return m.draw(x, w, h, dt) }
-  const loop = (ms) => { raf = 0; if (!seen) return; const dt = min(0.05, (ms - prev) / 1000); prev = ms; const s = paint(dt); if (ms - said > 120) { said = ms; if (out.textContent !== s) out.textContent = s } raf = requestAnimationFrame(loop) }
-  const still = () => { let s; for (let i = 0; i < 400; i++) s = paint(0.05); out.textContent = s } // no motion: show the finished picture
-  const kick = () => { if (reduced) still(); else if (seen && !raf) raf = requestAnimationFrame(loop) }
-  host.addEventListener('input', () => { if (kind === 'monte') m.reset(); if (reduced) still() }); host.querySelector('button')?.addEventListener('click', () => { m.reset(); if (reduced) still() })
-  const ro = new ResizeObserver(() => { size(); if (reduced && seen) still() }), io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) kick() })
-  size(); ro.observe(cv); io.observe(cv)
-  return { destroy() { cancelAnimationFrame(raf); seen = false; ro.disconnect(); io.disconnect() } }
+  // No playback: work the model through to its end, then show that picture. It is redrawn when a slider moves.
+  const draw = () => { raf = 0; if (!w) return; for (let i = 0; i < ({ frontier: 60, bands: 0 }[kind] ?? 399); i++) m.draw(blank, w, h, 0.05); x.clearRect(0, 0, w, h); out.textContent = m.draw(x, w, h, 0.05) }
+  const ask = () => { if (!raf) raf = requestAnimationFrame(draw) }
+  host.addEventListener('input', () => { if (kind === 'monte') m.reset(); ask() }); host.querySelector('button')?.addEventListener('click', () => { m.reset(); ask() })
+  const ro = new ResizeObserver(() => { size(); ask() })
+  ro.observe(cv)
+  return { destroy() { cancelAnimationFrame(raf); ro.disconnect() } }
 }
