@@ -1,23 +1,29 @@
-import { events, verticals } from './data.js'
+import { events, courses, verticals } from './data.js'
 import { markSVG } from './logo.js'
 import * as gate from './gate.js'
+import { reveal } from './util.js'
 import { home } from './pages/home.js'
 import { team } from './pages/team.js'
+import { vertical } from './pages/vertical.js'
 import { eventsPage } from './pages/events.js'
-import { eventPage } from './pages/event.js'
+import { detail, eventBg, courseBg } from './pages/detail.js'
 import { coursesPage } from './pages/courses.js'
 
 const stage = document.getElementById('stage'), root = document.documentElement, bar = document.querySelector('.bar')
 document.querySelector('.bar-logo').innerHTML = markSVG
-const make = { home, team, events: eventsPage, event: eventPage, courses: coursesPage }
+const make = { home, team, vertical, events: eventsPage, event: detail('event'), courses: coursesPage, course: detail('course') }
+const parent = { vertical: 'team', event: 'events', course: 'courses' }
+const ground = { vertical: (id) => verticals.find((v) => v.id === id).bg, event: eventBg, course: courseBg }
 const titles = { home: 'Finance and Economics Club, IIT Guwahati', team: 'Team · FEC', events: 'Events · FEC', courses: 'Courses · FEC' }
-let page, name, busy = true, listTop = 0
+let page, name, busy = true, listTop = 0, last = 0
 
-function parse() { // #team, #team-quant, #events, #events-quantstorm-2026, #courses
+function parse() { // #team, #team-quant, #events, #events-quantstorm-2026, #courses, #courses-blockbase
   const [, a, b] = location.hash.match(/^#([a-z]+)(?:-(.+))?$/) || []
-  if (a === 'events' && events.some((e) => e.id === b)) return { name: 'event', id: b }
-  if (a === 'team') return { name: 'team', id: verticals.some((v) => v.id === b) ? b : undefined }
-  return ['events', 'courses'].includes(a) ? { name: a } : { name: 'home' }
+  const has = (list) => list.some((q) => q.id === b)
+  if (a === 'events' && has(events)) return { name: 'event', id: b }
+  if (a === 'courses' && has(courses)) return { name: 'course', id: b }
+  if (a === 'team' && has(verticals)) return { name: 'vertical', id: b }
+  return ['team', 'events', 'courses'].includes(a) ? { name: a } : { name: 'home' }
 }
 
 // Header ink follows whatever section is underneath it.
@@ -35,8 +41,9 @@ function mount(to, kind) {
   const next = make[to.name](ctx, to.id)
   stage.append(next.node); page = next; name = to.name
   if (titles[name]) document.title = titles[name]
+  if (next.title) document.title = next.title + ' · FEC'
   next.mount(kind)
-  let last = next.node.scrollTop
+  last = 0
   next.node.addEventListener('scroll', () => {
     const y = next.node.scrollTop
     if (Math.abs(y - last) > 6) { bar.classList.toggle('away', y > last && y > 90); last = y }
@@ -44,30 +51,28 @@ function mount(to, kind) {
   }, { passive: true })
   bar.classList.remove('away'); dress()
   document.querySelector('meta[name=theme-color]').content = next.bg
-  bar.querySelectorAll('nav a').forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + (name === 'event' ? 'events' : name)))
+  bar.querySelectorAll('nav a').forEach((a) => a.toggleAttribute('aria-current', a.hash === '#' + (parent[name] || name)))
 }
 
 async function go() {
   if (busy) return
   const to = parse()
-  if (to.name === name) {
-    if (name === 'team' && to.id) page.select(to.id)
-    if (name !== 'event' || to.id === page.id) return
-  }
+  if (to.name === name && to.id === page.id) return
   busy = true
   try {
-    if (name === 'event' && to.name === 'event') { await page.swap(to.id); dress() }
-    else if (name === 'events' && to.name === 'event') {
+    if (to.name === name && page.swap) { await page.swap(to.id); dress() }
+    else if (parent[to.name] === name) { // a card, row or panel grows into its page
       listTop = page.node.scrollTop
-      const e = events.find((q) => q.id === to.id)
-      const sheet = await gate.grow(page.source(to.id).getBoundingClientRect(), gate.full(), e.bg)
+      const sheet = await gate.grow(page.source(to.id).getBoundingClientRect(), gate.full(), ground[to.name](to.id))
       mount(to, 'grow'); sheet.remove(); page.enter('grow')
-    } else if (name === 'event' && to.name === 'events') {
-      const id = page.id, colour = page.bg
-      mount(to, 'shrink'); page.node.scrollTop = listTop
-      const row = page.source(id)
-      let r = row.getBoundingClientRect()
-      if (r.top > innerHeight - 40 || r.bottom < 40) { row.scrollIntoView({ block: 'center' }); r = row.getBoundingClientRect() }
+    } else if (parent[name] === to.name) { // and shrinks back
+      const id = page.id, colour = ground[name](id)
+      reveal.off = true; mount(to, 'shrink'); reveal.off = false
+      page.node.scrollTop = listTop; listTop = 0
+      const from = page.source(id)
+      let r = from.getBoundingClientRect()
+      if (r.top > innerHeight - 40 || r.bottom < 40) { from.scrollIntoView({ block: 'center' }); r = from.getBoundingClientRect() }
+      last = page.node.scrollTop // so the menu does not take this for scrolling down
       const sheet = await gate.grow(gate.full(), r, colour)
       sheet.remove(); page.enter('shrink'); dress()
     } else {

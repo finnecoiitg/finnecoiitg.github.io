@@ -12,10 +12,13 @@ Everything is in [`site/js/data.js`](site/js/data.js). Edit it on GitHub and com
 | Open registrations | Set `opens`, `closes` and `url`. The button and countdown follow the dates |
 | Add winners | `results: [['Winner', 'Team name']]` |
 | Add team members | `people: [['Name', 'Role']]` in `verticals` |
-| Add a course or book | Copy a line in `courses` or `books` |
+| Add a course | Copy a block in `courses`. `about` is the description, `syllabus` the day-by-day list |
+| Add a book, project or blog post | Copy a line in `books`, `projects` or `posts` |
+| Change the homepage introduction or numbers | `intro` and `numbers` |
+| Describe a vertical | `about` and `work` in `verticals` |
 | Run a day-by-day course | `daily: { start, days }` on the course |
 
-Every event, course and book has `v: [...]`, which names its verticals: `quant`, `capital`, `defi`, `trading`.
+Every event, course, project and book has `v: [...]`, which names its verticals: `quant`, `capital`, `defi`, `trading`.
 
 ## Files
 
