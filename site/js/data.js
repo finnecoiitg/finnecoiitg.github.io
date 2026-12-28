@@ -12,46 +12,50 @@
 //   rounds         : [['17 Aug', 'Title', 'What happens'], ...]
 //   prizes         : [['Winner', '₹1,00,000'], ...]
 //   results        : [['Winner', 'Team name'], ...]   shown once filled in
-//   art            : logo | merge | market | options | mint | rise | code
+//   art            : logo | merge | market | options | mint | rise | crowd | podium | walks | steps
 //   slide          : true to show it on the homepage
 // The button changes by itself: Coming soon, then Register now, then View on Unstop.
 
-export const C = { ink: '#0c0f0c', white: '#ffffff', green: '#63bb54' }
-
-// The three grounds a page can stand on. cells: the two colours of its picture.
-const onWhite = { bg: C.white, on: C.ink, cells: [C.green, C.ink] }
-const onGreen = { bg: C.green, on: C.ink, cells: [C.ink, C.white] }
-const onInk = { bg: C.ink, on: C.white, cells: [C.green, C.white] }
 
 export const intro = 'We are the finance club of IIT Guwahati. Since 2014 we have taught markets from the ground up, run national competitions, and built things that trade, value and settle.'
-export const numbers = [
-  ['5,810', 'registrations across our three 2026 competitions'],
-  ['₹5,00,000', 'in prize pools in 2026'],
-  ['7', 'free courses you can start today'],
+
+// The full-screen lines on the homepage. art: the landscape behind each one.
+export const proud = [
+  { big: '8,885', text: 'registrations for our last four competitions', small: 'QuantStorm, MnAnalyse and the Options Hackathon, on Unstop, 2025 and 2026.', art: 'crowd' },
+  { big: 'Jane Street and Optiver', text: 'title sponsors of QuantStorm 2026', small: 'We ran it with the quant clubs of IIT Delhi and IIT Bombay.', art: 'market' },
+  { big: '₹5,00,000', text: 'in prize pools in one year', small: 'Across three national competitions in 2026.', art: 'rise' },
+  { big: 'Bronze', text: 'at Inter IIT 2022', small: 'One of several Inter IIT medals won by our Quant team.', art: 'podium' },
 ]
+export const facts4 = [
+  ['2014', 'The year we began'],
+  ['100+', 'Institutions that have sent people to our events'],
+  ['7', 'Free courses, open to anyone'],
+  ['1', 'Mutual fund, run by students'],
+]
+export const partners = ['Jane Street', 'Optiver', 'QRT', 'Upstox', 'AQUA', 'Finshots', 'Skilled Sapiens', 'QATC, IIT Delhi', 'Quant Club, IIT Bombay']
 
 // people: [['Name', 'Role'], ...] appears on the vertical's page once filled in.
 export const verticals = [
   {
-    id: 'quant', name: 'Quant', art: 'options', ...onInk,
+    id: 'quant', name: 'Quant', art: 'options',
     about: 'Quant puts numbers on risk. The team prices options, builds portfolios and tests ideas on real data before trusting them. It is one of the club’s largest teams and won bronze at Inter IIT 2022.',
     work: [['Option pricing', 'Binomial trees, Black-Scholes and the Greeks'], ['Portfolio optimisation', 'Balancing return against risk across assets'], ['Simulation', 'Modelling how prices move, and how wrong a model can be']],
     people: [],
   },
   {
-    id: 'capital', name: 'Capital', art: 'rise', ...onGreen,
+    id: 'capital', name: 'Capital', art: 'rise',
     about: 'Capital studies businesses. The team reads annual reports, values companies and decides what is worth owning. It started in 2019 and runs a student mutual fund.',
     work: [['Fundamental analysis', 'Reading a company through its statements and ratios'], ['Valuation', 'DCF models, multiples and what a business is worth'], ['Fund management', 'Investing and managing a portfolio as a team']],
     people: [],
   },
   {
-    id: 'defi', name: 'De-Fi', art: 'mint', ...onWhite,
+    id: 'defi', name: 'De-Fi', art: 'mint',
     about: 'De-Fi builds finance without the bank in the middle. Members go from what a block is to deploying their own contracts on a test network. The team was founded in 2022.',
     work: [['Smart contracts', 'Writing and testing Solidity'], ['Tokens', 'ERC-20 coins and NFTs, built from scratch'], ['dApps', 'Front ends that talk to a deployed contract']],
     people: [],
   },
   {
-    id: 'trading', name: 'Trading', art: 'market', ...onInk,
+    id: 'trading', name: 'Trading', art: 'market',
     about: 'Trading turns a view on the market into rules. The team designs strategies, backtests them and writes bots to run them.',
     work: [['Strategies', 'Spreads, straddles and when each one pays'], ['Backtesting', 'Checking an idea against past prices'], ['Bots', 'Code that makes a market without you']],
     people: [],
@@ -60,14 +64,14 @@ export const verticals = [
 
 export const events = [
   {
-    id: 'options-hackathon-2027', name: 'Options Hackathon', kind: 'Hackathon', year: '2027', v: ['quant', 'trading'], art: 'options', ...onGreen,
+    id: 'options-hackathon-2027', name: 'Options Hackathon', kind: 'Hackathon', year: '2027', v: ['quant', 'trading'], art: 'options',
     opens: null, closes: null, url: null,
     line: 'Begins when the Introductory Options course ends.',
     about: 'The hackathon that follows the Introductory Options course. Everything you need is taught in its 14 days, so the course is the best way to prepare. Dates and the problem statement are still to come.',
     facts: [['Prize pool', '₹1,00,000'], ['Prepare with', 'Introductory Options']], rounds: [], prizes: [], who: '', results: [],
   },
   {
-    id: 'quantstorm-2026', name: 'QuantStorm', kind: 'Competition', year: '2026', v: ['quant', 'trading'], art: 'market', slide: true, ...onWhite,
+    id: 'quantstorm-2026', name: 'QuantStorm', kind: 'Competition', year: '2026', v: ['quant', 'trading'], art: 'market', slide: true,
     opens: null, closes: '2026-08-16T23:59:00+05:30',
     url: 'https://unstop.com/hackathons/quantstorm-iit-guwahati-1733840',
     line: 'Build a trading bot. Then trade live at IIT Bombay.',
@@ -78,7 +82,7 @@ export const events = [
     who: 'Undergraduates in India, entering individually.', results: [],
   },
   {
-    id: 'mnanalyse-2026', name: 'MnAnalyse', kind: 'Case competition', year: '2026', v: ['capital'], art: 'merge', slide: true, ...onGreen,
+    id: 'mnanalyse-2026', name: 'MnAnalyse', kind: 'Case competition', year: '2026', v: ['capital'], art: 'merge', slide: true,
     opens: '2026-07-26T00:00:00+05:30', closes: '2026-08-03T00:30:00+05:30',
     url: 'https://unstop.com/competitions/mnanalyse-2026-premier-mergers-acquisitions-case-competition-iit-guwahati-1721899',
     line: 'One real merger. Your team makes the case.',
@@ -89,7 +93,7 @@ export const events = [
     who: 'College students from any discipline. Teams can mix colleges.', results: [],
   },
   {
-    id: 'options-hackathon-2026', name: 'Options Hackathon', kind: 'Hackathon', year: '2026', v: ['quant', 'trading'], art: 'options', slide: true, ...onInk,
+    id: 'options-hackathon-2026', name: 'Options Hackathon', kind: 'Hackathon', year: '2026', v: ['quant', 'trading'], art: 'walks', slide: true,
     opens: '2026-01-03T00:00:00+05:30', closes: '2026-01-14T09:00:00+05:30',
     url: 'https://unstop.com/hackathons/introductory-options-hackathon-iit-guwahati-1617905',
     line: 'Price it, hedge it, defend it. Made for beginners.',
@@ -100,7 +104,7 @@ export const events = [
     who: 'Students from any discipline. Teams can mix colleges.', results: [],
   },
   {
-    id: 'mnanalyse-2025', name: 'MnAnalyse', kind: 'Case competition', year: '2025', v: ['capital'], art: 'merge', ...onWhite,
+    id: 'mnanalyse-2025', name: 'MnAnalyse', kind: 'Case competition', year: '2025', v: ['capital'], art: 'crowd',
     opens: null, closes: '2025-08-05T08:00:00+05:30',
     url: 'https://unstop.com/competitions/mnanalyse-2025-premier-mergers-acquisitions-case-competition-iit-guwahati-1528026',
     line: 'A quiz, a case report, and ten teams in the final.',
@@ -110,7 +114,7 @@ export const events = [
     prizes: [], who: 'College students from any discipline. Teams can mix colleges.', results: [],
   },
   {
-    id: 'de-mint', name: 'De-Mint', kind: 'Workshop', year: '', v: ['defi'], art: 'mint', slide: true, past: true, ...onInk, cells: [C.white, C.green],
+    id: 'de-mint', name: 'De-Mint', kind: 'Workshop', year: '', v: ['defi'], art: 'mint', slide: true, past: true,
     opens: null, closes: null, url: null,
     line: 'Design an NFT, mint it, auction it. Three days.',
     about: 'A three-day workshop with the Fine Arts Club, IIT Guwahati. Artists and coders designed their own NFTs, put them on a blockchain, and sold them at an auction.',
@@ -174,16 +178,26 @@ export const courses = [
 ]
 
 const gh = 'https://github.com/finnecoiitg/'
+// demo: the small working model beside each project. monte | frontier | spread | pairs | bands | chain, or null
 export const projects = [
-  { name: 'JPMC Quant Challenge', v: ['quant'], about: 'Derivative pricing models from our 2022 entry.', url: gh + 'Derivative-Modelling---JPMC-Quant-Challenge-2022' },
-  { name: 'Portfolio Optimiser', v: ['quant'], about: 'An app that builds portfolios with modern portfolio theory and CAPM.', url: gh + 'PortfolioOptimsation' },
-  { name: 'Random Walk Simulator', v: ['quant'], about: 'Simulated stock prices, to see what chance alone can do.', url: gh + 'Stock-Price-Simulation-with-Random-Walk' },
-  { name: 'Stock Analysis', v: ['capital'], about: 'Evaluating stocks from past and current data.', url: gh + 'Stock-Analysis' },
-  { name: 'Stock Classification', v: ['capital'], about: 'Sorting companies by size, dividend, industry and risk.', url: gh + 'Stock-Classification-Methods' },
-  { name: 'Technical Indicators', v: ['trading'], about: 'Signals calculated from price, volume and open interest.', url: gh + 'Technical-Indicators' },
-  { name: 'Trend Indicators', v: ['trading'], about: 'Telling at a glance whether things are improving.', url: gh + 'Trend-Indicators' },
-  { name: 'Bull Call Spread', v: ['trading'], about: 'One options strategy, worked through in code.', url: gh + 'bullcallspread' },
-  { name: 'BlockBase', v: ['defi'], about: 'The source and notes behind our blockchain course.', url: gh + 'Blockbase' },
+  { id: 'option-pricing', name: 'Monte Carlo Option Pricing', v: ['quant'], art: 'walks', demo: 'monte', tag: 'JPMC Quant Challenge, 2022',
+    about: 'What is an option worth when its payoff depends on the whole path of a price? Our challenge entry simulates thousands of futures with log-normal, Student-t and CIR models, then averages what each one pays.',
+    url: gh + 'Derivative-Modelling---JPMC-Quant-Challenge-2022' },
+  { id: 'portfolio-optimiser', name: 'Portfolio Optimiser', v: ['quant'], art: 'rise', demo: 'frontier', tag: 'Python app',
+    about: 'Pick your stocks and it finds the mix with the best return for the risk you can live with. Built on modern portfolio theory and CAPM.',
+    url: gh + 'PortfolioOptimsation' },
+  { id: 'bank-nifty-strategies', name: 'Bank Nifty Strategies', v: ['quant', 'trading'], art: 'options', demo: 'spread', tag: 'Options strategies',
+    about: 'A bull call spread and a delta-hedged short strangle, coded and run on a month of Bank Nifty futures and options data.',
+    url: gh + 'Options-Course-Final-Assignment' },
+  { id: 'pair-trading', name: 'Pair Trading', v: ['trading', 'quant'], art: 'market', demo: 'pairs', tag: 'HCLTech and TCS',
+    about: 'Two stocks that usually move together drift apart. Sell the one that is ahead, buy the one behind, and wait. The notebook tests bank and IT stocks to find pairs worth trading.',
+    url: gh + 'Technical-Indicators' },
+  { id: 'technical-indicators', name: 'Technical Indicators', v: ['trading'], art: 'crowd', demo: 'bands', tag: '22 notebooks',
+    about: 'Bollinger Bands, MACD, RSI, Ichimoku, SuperTrend and more, each worked out from raw prices by members and turned into a signal.',
+    url: gh + 'Technical-Indicators' },
+  { id: 'blockbase-contracts', name: 'BlockBase', v: ['defi'], art: 'mint', demo: 'chain', tag: 'Solidity',
+    about: 'The contracts behind our blockchain course: a to-do list, a voting contract and an ERC-20 token, ready to deploy on a test network.',
+    url: gh + 'Blockbase' },
 ]
 
 export const posts = [
@@ -193,13 +207,12 @@ export const posts = [
   { name: 'Tariffs, Tactics, and Trade Wars', date: 'May 2025', url: 'https://feciitg.medium.com/tariffs-tactics-and-trade-wars-the-trump-doctrine-explained-9ec5b5d03894' },
 ]
 
-// size: [thickness, height] of the book on the shelf
 export const books = [
-  { name: 'Algo Trading', about: 'Where to start with quantitative finance and algorithmic trading.', v: ['quant', 'trading'], size: [1.1, 86], bg: C.ink, on: C.white, url: 'https://drive.google.com/file/d/1VzP0H3u6KtVwoxviZDeu_EJGY2Gt5aLI/view' },
-  { name: 'Fundamental Analysis', about: 'Twelve days of material on how investors choose a company.', v: ['capital'], size: [1.35, 96], bg: C.white, on: C.ink, url: 'https://drive.google.com/drive/folders/1bwEXEPk3r21l-O03upqkOP1CMYZ1p0JJ' },
-  { name: 'Auction Theory', about: 'A project prompt on game theory and how auctions are designed.', v: ['quant'], size: [0.9, 80], bg: C.ink, on: C.white, url: 'https://docs.google.com/presentation/d/1hc3P_kFoYtvMCP5NHP-GNPfQnaOOQNYiHZO0mLIezmM/edit' },
-  { name: 'MnAnalyse 2022', about: 'The original case prompt from our first M&A competition.', v: ['capital'], size: [1, 74], bg: C.white, on: C.ink, url: 'https://drive.google.com/file/d/1eMwffu6LHQs9wECONQGzv8ugDmEwfaLy/view' },
-  { name: 'Free Books', about: 'A folder of finance books, collected by the club.', v: ['quant', 'capital', 'defi', 'trading'], size: [1.5, 100], bg: C.ink, on: C.white, url: 'https://drive.google.com/drive/folders/1hDq92ES8ZjbUYNTdsCbfGBknutBVG3h1' },
+  { name: 'Algo Trading', about: 'Where to start with quantitative finance and algorithmic trading.', v: ['quant', 'trading'], url: 'https://drive.google.com/file/d/1VzP0H3u6KtVwoxviZDeu_EJGY2Gt5aLI/view' },
+  { name: 'Fundamental Analysis', about: 'Twelve days of material on how investors choose a company.', v: ['capital'], url: 'https://drive.google.com/drive/folders/1bwEXEPk3r21l-O03upqkOP1CMYZ1p0JJ' },
+  { name: 'Auction Theory', about: 'A project prompt on game theory and how auctions are designed.', v: ['quant'], url: 'https://docs.google.com/presentation/d/1hc3P_kFoYtvMCP5NHP-GNPfQnaOOQNYiHZO0mLIezmM/edit' },
+  { name: 'MnAnalyse 2022', about: 'The original case prompt from our first M&A competition.', v: ['capital'], url: 'https://drive.google.com/file/d/1eMwffu6LHQs9wECONQGzv8ugDmEwfaLy/view' },
+  { name: 'Free Books', about: 'A folder of finance books, collected by the club.', v: ['quant', 'capital', 'defi', 'trading'], url: 'https://drive.google.com/drive/folders/1hDq92ES8ZjbUYNTdsCbfGBknutBVG3h1' },
 ]
 
 export const social = [

@@ -38,8 +38,16 @@ export function reveal(root, selector) {
     const now = es.filter((e) => e.isIntersecting).map((e) => e.target)
     if (!now.length) return
     now.forEach((n) => io.unobserve(n))
-    gsap.to(now, { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06, clearProps: 'opacity,transform' })
-  }, { root, rootMargin: '0px 0px -6% 0px' })
-  root.querySelectorAll(selector).forEach((n) => { gsap.set(n, { opacity: 0, y: 44 }); io.observe(n) })
+    gsap.to(now, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.07, clearProps: 'opacity,transform' })
+  }, { root, rootMargin: '0px 0px -5% 0px' })
+  root.querySelectorAll(selector).forEach((n) => { gsap.set(n, { opacity: 0, y: 36 }); io.observe(n) })
   return io
+}
+
+// A heading comes up word by word from behind its own baseline.
+export function words(node, delay = 0) {
+  if (reduced) return
+  const text = node.textContent.trim()
+  node.innerHTML = text.split(/\s+/).map((w) => `<span class="w"><span>${w}</span></span>`).join(' ')
+  gsap.fromTo(node.querySelectorAll('.w > span'), { yPercent: 112 }, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.055, delay, onComplete: () => { node.textContent = text } })
 }
