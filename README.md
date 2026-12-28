@@ -19,12 +19,11 @@ Everything is in [`app/js/data.js`](app/js/data.js). Edit it on GitHub and commi
 | Change what the homepage says about the club | `proud`, `facts4`, `partners` and `intro` |
 | Describe a vertical | `about` and `work` in `verticals` |
 
-Every event, course, project and book has `v: [...]`, which names its verticals: `quant`, `capital`, `defi`, `trading`. Events, projects and verticals also have `art`, the 3D object shown with them. Pick one that says what the event is about; the list is at the top of `data.js`.
+Every event, course, project and book has `v: [...]`, which names its verticals: `quant`, `capital`, `defi`, `trading`. Events, projects and verticals also have `art`, the 3D shape shown with them; the choices are listed at the top of `data.js`.
 
 ## Files
 
-- `app/js/models.js`: the 3D objects, such as the trading bot and the merging companies. Each one is a few lines.
-- `app/js/world.js`: draws the objects and moves them with the scroll. `app/js/solids.js` holds the basic solids.
+- `app/js/world.js`: the 3D scene. Each formation is a few lines in `arts`.
 - `app/js/shapes.js`: outlines of the partners' logos, which the scene turns into solid 3D symbols. Names and roles are in `partners` in `data.js`.
 - `app/js/demos.js`: the working models on the Projects page.
 - `app/js/pages/`: one file for each kind of page. `app/js/main.js` moves between them.

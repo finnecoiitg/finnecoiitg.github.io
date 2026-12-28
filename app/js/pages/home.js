@@ -8,7 +8,7 @@ import { world, setDay } from '../world.js'
 import { foot } from '../foot.js'
 import { el, reduced, reveal, words, countUp } from '../util.js'
 
-const HOLD = 9
+const HOLD = 7
 const slides = [{ name: 'Finance and Economics Club', line: 'We teach markets, run national competitions and build things that trade.', art: 'logo' }, ...events.filter((e) => e.slide)]
 
 export function home(ctx) {
@@ -21,8 +21,8 @@ export function home(ctx) {
       <div class="hero-foot"><div class="dots">${slides.map((s) => `<button aria-label="${s.name}"><i></i></button>`).join('')}<button class="pause" aria-label="Pause slides"></button></div><div class="now"></div></div>
     </div>
     <section class="story scene" data-art="${proud[0].art}" style="--n:${proud.length}"><div class="pin">${proud.map((p) => `<div class="beat"><h2 class="${p.big.length > 12 ? 'long' : ''}">${p.big}</h2><p>${p.text}</p><small>${p.small}</small></div>`).join('')}</div></section>
-    <section class="friends scene" data-art="partners"><div data-scrub><h2>Past sponsors</h2></div><ul class="${world.solid ? 'sr' : 'plain-list'}">${partners.map(([, name, role]) => `<li>${name}${role ? `<small>${role}</small>` : ''}</li>`).join('')}</ul></section>
-    <section class="band"><dl class="numbers">${facts4.map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl></section>
+    <section class="friends scene" data-art="partners" data-lift="2"><div data-scrub><h2>Past sponsors</h2></div><ul class="${world.solid ? 'sr' : 'plain-list'}">${partners.map(([, name, role]) => `<li>${name}${role ? `<small>${role}</small>` : ''}</li>`).join('')}</ul></section>
+    <section class="band calm"><dl class="numbers">${facts4.map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl></section>
     <section class="pick scene" data-art="${verticals[0].art}"><div data-scrub><p class="kicker">Four verticals</p>
       <div class="names">${verticals.map((v) => `<a href="#team-${v.id}">${v.name}</a>`).join('')}</div><div class="about"></div></div></section>
     <section class="band">${head('Events', 'Competitions, hackathons and workshops you can enter.', link('#events', 'All events'))}<ul class="rail" tabindex="0" aria-label="Events, scroll sideways">${shown.map(card).join('')}</ul></section>
@@ -44,7 +44,7 @@ export function home(ctx) {
   }
   function go(n) {
     n = (n + slides.length) % slides.length; if (n === at) return
-    hero.dataset.way = n > at ? 1 : -1; at = n; clock = 0; hero.dataset.art = slides[at].art; ctx.scenes.sync(); swapping?.kill()
+    at = n; clock = 0; hero.dataset.art = slides[at].art; ctx.scenes.sync(); swapping?.kill()
     if (reduced) return fill()
     swapping = gsap.to(box, { opacity: 0, y: -14, duration: 0.35, ease: 'power2.in', onComplete: () => { gsap.set(box, { opacity: 1, y: 0 }); fill() } })
   }
@@ -63,18 +63,18 @@ export function home(ctx) {
   // The story stays on screen while you scroll and changes its line and its scene.
   function tell() {
     const r = story.getBoundingClientRect(), x = -r.top / (r.height / beats.length) + 0.35, n = Math.max(0, Math.min(beats.length - 1, Math.floor(x)))
-    story.dataset.turn = ((0.5 - Math.max(0, Math.min(1, x - n))) * 0.5).toFixed(3) // the scene keeps turning with the scroll
+    story.dataset.turn = ((0.5 - Math.max(0, Math.min(1, x - n))) * 0.7).toFixed(3) // the scene keeps turning with the scroll
     if (n === beat) return
-    const old = beats[beat], way = n > beat ? 1 : -1; beat = n; story.dataset.way = way; story.dataset.art = proud[n].art; const b = beats[n]
+    const old = beats[beat], way = n > beat ? 1 : -1; beat = n; story.dataset.art = proud[n].art; const b = beats[n]
     beats.forEach((q) => { if (q !== b && q !== old) gsap.set(q, { autoAlpha: 0 }) })
     if (reduced) { if (old) gsap.set(old, { autoAlpha: 0 }); gsap.set(b, { autoAlpha: 1, y: 0 }); return }
-    if (old) gsap.to(old, { autoAlpha: 0, y: way * -24, duration: 0.4, ease: 'power2.in', overwrite: true })
-    gsap.fromTo(b, { autoAlpha: 0, y: way * 28 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', delay: old ? 0.3 : 0, overwrite: true })
+    if (old) gsap.to(old, { autoAlpha: 0, y: way * -60, duration: 0.4, ease: 'power2.in', overwrite: true })
+    gsap.fromTo(b, { autoAlpha: 0, y: way * 80 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: 'expo.out', delay: old ? 0.3 : 0, overwrite: true })
     if (/^₹?[\d,]+$/.test(proud[n].big)) countUp(b.querySelector('h2'), proud[n].big, 0.3)
   }
   function choose(n) {
     if (n === chosen) return
-    pick.dataset.way = n > chosen ? 1 : -1; chosen = n; const v = verticals[n]; names.forEach((a, i) => a.classList.toggle('on', i === n)); pick.dataset.art = v.art; ctx.scenes?.sync()
+    chosen = n; const v = verticals[n]; names.forEach((a, i) => a.classList.toggle('on', i === n)); pick.dataset.art = v.art; ctx.scenes?.sync()
     about.innerHTML = `<p>${v.about}</p>${link('#team-' + v.id, 'Go to ' + v.name)}`
     if (!reduced) gsap.fromTo(about.children, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out', stagger: 0.07 })
   }

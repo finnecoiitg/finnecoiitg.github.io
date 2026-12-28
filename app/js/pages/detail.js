@@ -18,7 +18,7 @@ const courseParts = (c) => {
   const d = c.daily && status(c).state === 'live' ? status(c).day : 0
   return c.syllabus.length ? `<section class="band">${head('Day by day')}<ol class="syllabus">${c.syllabus.map(([t, x], i) => `<li class="${d && i === d - 1 ? 'today' : ''}${d && i >= d ? ' later' : ''}"><b>${i + 1}</b><div><h3>${t}</h3><p>${x}</p></div>${d && i === d - 1 ? '<span>Today</span>' : ''}</li>`).join('')}</ol></section>` : ''
 }
-const artOf = (e) => e.art || verticals.find((v) => v.id === e.v[0]).art
+const artOf = (e) => e.art || (e.daily && status(e).state === 'live' ? 'steps' : verticals.find((v) => v.id === e.v[0]).art)
 
 export const detail = (kind) => (ctx, id) => {
   const all = kind === 'event' ? events : courses, list = kind + 's'

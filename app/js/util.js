@@ -44,19 +44,19 @@ export function reveal(root, selector) {
       else if (at.shown || first) { at.shown = false; put(at, e.boundingClientRect.top < e.rootBounds.top ? -1 : 1) }
     }
     first = false
-    come.forEach((at, i) => gsap.to(at.move, at.text ? { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.05, delay: i * 0.06, overwrite: true } : { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', delay: i * 0.06, overwrite: true, clearProps: 'opacity,transform' }))
+    come.forEach((at, i) => gsap.to(at.move, at.text ? { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.06, delay: i * 0.07, overwrite: true } : { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', delay: i * 0.07, overwrite: true, clearProps: 'opacity,transform' }))
   }, { root, rootMargin: '-3% 0px -5% 0px' })
-  const put = (at, side) => { gsap.killTweensOf(at.move); gsap.set(at.move, at.text ? { opacity: 0, y: side * 22 } : side ? { opacity: 0, y: side * 22 } : { clearProps: 'opacity,transform' }) }
+  const put = (at, side) => { gsap.killTweensOf(at.move); gsap.set(at.move, at.text ? { yPercent: side * 112 } : side ? { opacity: 0, y: side * 44 } : { clearProps: 'opacity,transform' }) }
   root.querySelectorAll(selector).forEach((n) => { const text = /^H[12]$/.test(n.tagName), at = { text, move: text ? split(n) : n, shown: false }; parts.set(n, at); if (!quiet) put(at, 1); io.observe(n) })
   return io
 }
 
 const split = (node) => { node.innerHTML = node.textContent.trim().split(/\s+/).map((w) => `<span class="w"><span>${w}</span></span>`).join(' '); return node.querySelectorAll('.w > span') }
-// A heading comes up softly, word by word.
+// A heading comes up word by word from behind its own baseline.
 export function words(node, delay = 0) {
   if (reduced) return
   const text = node.textContent.trim()
-  gsap.fromTo(split(node), { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.06, delay, onComplete: () => { node.textContent = text } })
+  gsap.fromTo(split(node), { yPercent: 112 }, { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: 0.07, delay, onComplete: () => { node.textContent = text } })
 }
 
 // A number runs up to its value. Keeps the rupee sign and Indian commas.
