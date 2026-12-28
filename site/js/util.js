@@ -1,3 +1,4 @@
+import gsap from '../vendor/gsap/index.js'
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function el(html) {
@@ -28,4 +29,17 @@ export function roller(node) {
     node.querySelector('.sr').textContent = text
     last = text
   }
+}
+
+// Things rise into place the first time they are scrolled to.
+export function reveal(root, selector) {
+  if (reduced || reveal.off) return null
+  const io = new IntersectionObserver((es) => {
+    const now = es.filter((e) => e.isIntersecting).map((e) => e.target)
+    if (!now.length) return
+    now.forEach((n) => io.unobserve(n))
+    gsap.to(now, { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06, clearProps: 'opacity,transform' })
+  }, { root, rootMargin: '0px 0px -6% 0px' })
+  root.querySelectorAll(selector).forEach((n) => { gsap.set(n, { opacity: 0, y: 44 }); io.observe(n) })
+  return io
 }
