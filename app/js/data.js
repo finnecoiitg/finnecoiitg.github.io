@@ -19,7 +19,7 @@
 
 export const intro = 'We are the finance club of IIT Guwahati. Since 2014 we have taught markets from the ground up, run national competitions, and built things that trade, value and settle.'
 
-// The full-screen lines on the homepage. art: the landscape behind each one.
+// The full-screen lines on the homepage. art: the 3D formation behind each one.
 export const proud = [
   { big: '8,885', text: 'registrations for our last four competitions', small: 'QuantStorm, MnAnalyse and the Options Hackathon, on Unstop, 2025 and 2026.', art: 'crowd' },
   { big: 'Jane Street and Optiver', text: 'title sponsors of QuantStorm 2026', small: 'We ran it with the quant clubs of IIT Delhi and IIT Bombay.', art: 'market' },
