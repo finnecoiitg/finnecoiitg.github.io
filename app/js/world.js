@@ -213,7 +213,7 @@ void main(){ if(hide<.02) discard; vec3 n=normalize(N), v=normalize(eye-P); if(f
  float d=dot(nn,key)*.5+.5; vec3 c=base*(.045+1.75*d*d*d+.22*max(0.,nn.y)); c+=base*vec3(.2,.75,.3)*.30*pow(max(0.,nn.x),1.5); c+=vec3(1.,1.,.95)*pow(max(0.,dot(nn,normalize(key+vv))),70.)*.55;
  float f=.10+.75*pow(1.-max(0.,dot(nn,vv)),4.); c+=room(reflect(-vv,nn))*f*(.55+.45*max(base.r,max(base.g,base.b))); c+=base*B.a; vec3 to=hand-vec3(P.x,flip>.5?-P.y:P.y,P.z); c+=(base+.05)*vec3(.55,1.,.5)*(.35+.65*max(0.,dot(nn,normalize(to))))*1.5*exp(-dot(to,to)*.05);
  float h=flip>.5?-P.y:P.y; c*=mix(.52,1.,smoothstep(0.,1.9,h)); c=1.-exp(-c*1.75);
- float a=1.-smoothstep(14.,24.,length(P.xz)); if(flip>.5) a*=.30*exp(-h*.34); o=vec4(c*a,a); }`
+ float a=1.-smoothstep(14.,24.,length(P.xz))*(1.-smoothstep(4.,5.5,abs(P.y))); if(flip>.5) a*=.30*exp(-h*.34); o=vec4(c*a,a); }`
 const QUAD = `${HEAD}
 out vec2 uv; void main(){ uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(uv*2.-1.,0,1); }`
 const BLUR = `${HEAD}
@@ -296,7 +296,7 @@ const ORDER = ['jane', 'optiver', 'qrt', 'upstox', 'aqua', 'finshots', 'sapiens'
 const sets = {
   floor: [[-3.9, 7.9, 0, 5.4], [4.1, 8.9, -1, 4.9], [0.8, 3.7, 2.6, 3.2]],
   partners: () => phone() ? ORDER.map((_, i) => [((i % 3) - 1) * 6.6, 19.6 - floor(i / 3) * 7.2, 0, [3.6, 3.4, 3.7, 4.8, 3.5, 3.5, 3.9, 3.9, 4.8][i]])
-    : [[-14.4, 15.6, 0, 4], [-7.2, 15.6, 0, 3.8], [0, 15.6, 0, 4.1], [7.2, 15.6, 0, 5.4], [14.4, 15.6, 0, 3.8], [-10.8, 7.3, 0, 3.7], [-3.6, 7.3, 0, 4], [3.6, 7.3, 0, 4], [10.8, 7.3, 0, 5.4]],
+    : [[-19, 16.6, 0, 4], [-9.5, 16.6, 0, 3.8], [0, 16.6, 0, 4.1], [9.5, 16.6, 0, 5.4], [19, 16.6, 0, 3.8], [-14.2, 8.2, 0, 3.7], [-4.7, 8.2, 0, 4], [4.7, 8.2, 0, 4], [14.2, 8.2, 0, 5.4]],
 }
 arts.partners = arts.floor
 let asked = null
@@ -339,7 +339,7 @@ const views = {
   walks: { pitch: 0.4, yaw: -0.5, dist: 38, ty: 2.6, x: 0.5, wide: 1.16 }, crowd: { pitch: 0.5, yaw: 0, dist: 40, ty: 1.2, x: 0.46, wide: 1.1 }, podium: { pitch: 0.26, yaw: -0.55, dist: 34, ty: 3.3, x: 0.4 },
   poster: { pitch: 0.12, yaw: -0.4, dist: 38, ty: 5.4, x: 0.44 }, four: { pitch: 0.16, yaw: -0.6, dist: 34, ty: 4, x: 0.4 }, steps: { pitch: 0.34, yaw: -0.5, dist: 38, ty: 3, x: 0.46, wide: 1.1 }, mint: { pitch: 0.08, yaw: -0.4, dist: 34, ty: 6, x: 0.42 },
   merge: { pitch: 0.14, yaw: -0.25, dist: 34, ty: 5, x: 0.42 },
-  floor: { pitch: 0.2, yaw: -0.32, dist: 36, ty: 5, x: 0.46 }, partners: { pitch: 0.06, yaw: 0, dist: 38, ty: 9.6, x: 0 },
+  floor: { pitch: 0.2, yaw: -0.32, dist: 36, ty: 5, x: 0.46 }, partners: { pitch: 0.06, yaw: 0, dist: 38, ty: 10.4, x: 0 },
   bot: { pitch: 0.2, yaw: -0.3, dist: 40, ty: 4.9, x: 0.49, wide: 1.12 }, merger: { pitch: 0.2, yaw: -0.26, dist: 44, ty: 5.8, x: 0.46 }, payoff: { pitch: 0.16, yaw: -0.4, dist: 40, ty: 4.9, x: 0.48, wide: 1.1 }, hedge: { pitch: 0.12, yaw: -0.3, dist: 42, ty: 6.2, x: 0.44 },
   report: { pitch: 0.1, yaw: -0.5, dist: 36, ty: 5.6, x: 0.44 }, auction: { pitch: 0.16, yaw: -0.4, dist: 40, ty: 5.2, x: 0.46, wide: 1.04 }, candles: { pitch: 0.2, yaw: -0.45, dist: 42, ty: 4.8, x: 0.5, wide: 1.12 }, bell: { pitch: 0.3, yaw: -0.55, dist: 42, ty: 4.4, x: 0.44, wide: 1.1 },
   bank: { pitch: 0.14, yaw: -0.5, dist: 42, ty: 5, x: 0.46, wide: 1.08 }, chain: { pitch: 0.16, yaw: -0.45, dist: 44, ty: 5, x: 0.48, wide: 1.1 }, people: { pitch: 0.34, yaw: -0.25, dist: 42, ty: 1.2, x: 0.48, wide: 1.14 }, money: { pitch: 0.2, yaw: -0.5, dist: 40, ty: 4.4, x: 0.46, wide: 1.06 },
@@ -350,7 +350,7 @@ const views = {
 const wide = { partners: 1 }
 // The moment each shape is frozen at, where it is not the usual one.
 const moment = { merger: 9.2, bot: 6, auction: 2.2, money: 6.3, chain: 4, payoff: 2, laptop: 9, podium: 0, report: 3 }
-const seat = (name, asp, small) => { const v = views[name], x = small || wide[name] ? 0 : v.x, room = wide[name] ? (phone() ? 0.98 : 1.65) : small ? 1.28 : 1.6; return { ...v, x, y: 0, dist: v.dist * (small ? 0.92 : v.wide || 1) * max(1, room / asp), ty: v.ty + (wide[name] && phone() ? 1.6 : 0) } }
+const seat = (name, asp, small) => { const v = views[name], x = small || wide[name] ? 0 : v.x, room = wide[name] ? (phone() ? 0.98 : 2.25) : small ? 1.28 : 1.6; return { ...v, x, y: 0, dist: v.dist * (small ? 0.92 : v.wide || 1) * max(1, room / asp), ty: v.ty + (wide[name] && phone() ? 1.6 : 0) } }
 
 // One job per canvas on the page.
 const jobs = new Set(), seen = new Float32Array(MAX * F)

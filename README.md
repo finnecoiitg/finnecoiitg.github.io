@@ -16,13 +16,17 @@ Everything is in [`app/js/data.js`](app/js/data.js). Edit it on GitHub and commi
 | Run a day-by-day course | `daily: { start, days }` on the course |
 | Add a project | Copy a block in `projects`. Use `demo: null` if it has no working model |
 | Add a book or blog post | Copy a line in `books` or `posts` |
-| Change the three figures or the sponsors on the homepage | `summary` and `partners` |
+| Change the figures or the sponsors on the homepage | `summary` and `partners` |
 | Change the About page | `intro`, `facts4` and `proud` |
 | Add an achievement | Copy a line in `achievements`. Put its picture in `app/img/` and always give a link that proves it |
 | Add a testimonial | Add a line to `testimonials`: real words, with the person's consent. It appears on the homepage under Events, Courses or Projects |
 | Describe a vertical | `about` and `work` in `verticals` |
 
 Every event, course, project and book has `v: [...]`, which names its verticals: `quant`, `capital`, `defi`, `trading`, `content`. Events, projects and verticals also have `art`, the 3D shape shown with them; the choices are listed at the top of `data.js`.
+
+## Changing code
+
+Browsers keep files for ten minutes. After changing anything in `app/css` or `app/js` other than `data.js`, open `index.html` and replace every `?v=9` with the next number. Visitors then get the whole new set at once, never new pages with old styles.
 
 ## Files
 

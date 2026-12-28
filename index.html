@@ -9,32 +9,61 @@
   <meta name="theme-color" content="#060907">
   <link rel="icon" href="./app/icon.svg">
   <link rel="preload" href="./app/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./app/css/style.css">
+  <link rel="stylesheet" href="./app/css/style.css?v=9">
+  <!-- Browsers keep files for ten minutes. The number after ?v= makes them fetch a new set together, so nobody sees new
+       pages with old styles. After changing any code, replace every ?v=9 here with the next number. Not needed for data.js. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "./app/js/cta.js": "./app/js/cta.js?v=9",
+      "./app/js/data.js": "./app/js/data.js?v=9",
+      "./app/js/demos.js": "./app/js/demos.js?v=9",
+      "./app/js/foot.js": "./app/js/foot.js?v=9",
+      "./app/js/glide.js": "./app/js/glide.js?v=9",
+      "./app/js/logo.js": "./app/js/logo.js?v=9",
+      "./app/js/main.js": "./app/js/main.js?v=9",
+      "./app/js/pages/about.js": "./app/js/pages/about.js?v=9",
+      "./app/js/pages/achievements.js": "./app/js/pages/achievements.js?v=9",
+      "./app/js/pages/courses.js": "./app/js/pages/courses.js?v=9",
+      "./app/js/pages/detail.js": "./app/js/pages/detail.js?v=9",
+      "./app/js/pages/events.js": "./app/js/pages/events.js?v=9",
+      "./app/js/pages/home.js": "./app/js/pages/home.js?v=9",
+      "./app/js/pages/projects.js": "./app/js/pages/projects.js?v=9",
+      "./app/js/pages/team.js": "./app/js/pages/team.js?v=9",
+      "./app/js/pages/vertical.js": "./app/js/pages/vertical.js?v=9",
+      "./app/js/parts.js": "./app/js/parts.js?v=9",
+      "./app/js/shapes.js": "./app/js/shapes.js?v=9",
+      "./app/js/util.js": "./app/js/util.js?v=9",
+      "./app/js/vertical.js": "./app/js/vertical.js?v=9",
+      "./app/js/world.js": "./app/js/world.js?v=9"
+    }
+  }
+  </script>
   <!-- Everything the first screen needs, asked for at once instead of one after another. -->
-  <link rel="modulepreload" href="./app/js/world.js">
-  <link rel="modulepreload" href="./app/js/data.js">
-  <link rel="modulepreload" href="./app/js/main.js">
-  <link rel="modulepreload" href="./app/js/util.js">
-  <link rel="modulepreload" href="./app/js/logo.js">
-  <link rel="modulepreload" href="./app/js/cta.js">
-  <link rel="modulepreload" href="./app/js/parts.js">
-  <link rel="modulepreload" href="./app/js/vertical.js">
-  <link rel="modulepreload" href="./app/js/glide.js">
-  <link rel="modulepreload" href="./app/js/foot.js">
-  <link rel="modulepreload" href="./app/js/demos.js">
-  <link rel="modulepreload" href="./app/js/pages/home.js">
-  <link rel="modulepreload" href="./app/js/pages/about.js">
-  <link rel="modulepreload" href="./app/js/pages/achievements.js">
-  <link rel="modulepreload" href="./app/js/pages/team.js">
-  <link rel="modulepreload" href="./app/js/pages/vertical.js">
-  <link rel="modulepreload" href="./app/js/pages/events.js">
-  <link rel="modulepreload" href="./app/js/pages/detail.js">
-  <link rel="modulepreload" href="./app/js/pages/courses.js">
-  <link rel="modulepreload" href="./app/js/pages/projects.js">
+  <link rel="modulepreload" href="./app/js/world.js?v=9">
+  <link rel="modulepreload" href="./app/js/data.js?v=9">
+  <link rel="modulepreload" href="./app/js/main.js?v=9">
+  <link rel="modulepreload" href="./app/js/util.js?v=9">
+  <link rel="modulepreload" href="./app/js/logo.js?v=9">
+  <link rel="modulepreload" href="./app/js/cta.js?v=9">
+  <link rel="modulepreload" href="./app/js/parts.js?v=9">
+  <link rel="modulepreload" href="./app/js/vertical.js?v=9">
+  <link rel="modulepreload" href="./app/js/glide.js?v=9">
+  <link rel="modulepreload" href="./app/js/foot.js?v=9">
+  <link rel="modulepreload" href="./app/js/demos.js?v=9">
+  <link rel="modulepreload" href="./app/js/pages/home.js?v=9">
+  <link rel="modulepreload" href="./app/js/pages/about.js?v=9">
+  <link rel="modulepreload" href="./app/js/pages/achievements.js?v=9">
+  <link rel="modulepreload" href="./app/js/pages/team.js?v=9">
+  <link rel="modulepreload" href="./app/js/pages/vertical.js?v=9">
+  <link rel="modulepreload" href="./app/js/pages/events.js?v=9">
+  <link rel="modulepreload" href="./app/js/pages/detail.js?v=9">
+  <link rel="modulepreload" href="./app/js/pages/courses.js?v=9">
+  <link rel="modulepreload" href="./app/js/pages/projects.js?v=9">
 </head>
 <body>
   <header class="bar">
-    <a class="bar-logo" href="#home" aria-label="FEC, home"></a>
+    <a class="bar-logo" href="#home" aria-label="Finance and Economics Club, home"></a>
     <a class="back" href="#home" hidden>Back</a>
     <nav id="nav" aria-label="Main">
       <a href="#about">About</a>
@@ -45,9 +74,10 @@
       <a href="#projects">Projects</a>
       <a href="#achievements">Achievements</a>
     </nav>
+    <div class="live"></div>
     <button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
   </header>
   <main id="stage"><noscript>Finance and Economics Club, IIT Guwahati. Please turn on JavaScript to see this site.</noscript></main>
-  <script type="module" src="./app/js/main.js"></script>
+  <script type="module" src="./app/js/main.js?v=9"></script>
 </body>
 </html>

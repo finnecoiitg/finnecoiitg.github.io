@@ -19,6 +19,8 @@ export const card = (e, v = e.v) => { const live = status(e).state !== 'closed';
   <div class="card-words"><h3>${e.name}${live ? ' ' + e.year : ''}</h3><p>${e.about}</p><div class="meta">${label(v)}<span>${when(e)}</span></div></div></a></li>` }
 export const course = (c, v = c.v) => `<li data-v="${c.v.join(' ')}"><a class="card plain" href="#courses-${c.id}">
   <b class="length">${c.length}</b><h3>${c.name}</h3><p>${c.about}</p><div class="meta">${label(v)}${arrow}</div></a></li>`
+// One line of a list: name and label, a sentence, a small note.
+export const row = (href, name, sub, text, note = '') => `<li><a class="row" href="${href}"${out(href)}><div><h3>${name}</h3>${sub}</div><p>${text}</p><span class="note">${note}${arrow}</span></a></li>`
 export const tile = (href, name, text) => `<li><a class="tile" href="${href}"${out(href)}><h3>${name}</h3><p>${text}</p>${arrow}</a></li>`
 
 // Fill every 3D canvas on a page.
