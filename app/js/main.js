@@ -18,7 +18,7 @@ const stage = document.getElementById('stage'), bar = document.querySelector('.b
 const make = { home, about, achievements: achievementsPage, team, vertical, events: eventsPage, event: detail('event'), courses: coursesPage, course: detail('course'), projects: projectsPage }
 const parent = { vertical: 'team', event: 'events', course: 'courses' }
 const titles = { about: 'About the club', achievements: 'Achievements', team: 'Team', events: 'Events', courses: 'Courses', projects: 'Projects' }
-bar.querySelector('.bar-logo').innerHTML = markSVG
+bar.querySelector('.bar-logo').innerHTML = markSVG + '<span>Finance and<br>Economics Club</span>'
 document.documentElement.classList.toggle('no3d', !solid())
 
 function parse() { // #about, #team-quant, #events-quantstorm-2026, #courses-blockbase, #projects-pair-trading
@@ -46,22 +46,21 @@ function arrive(to) { // the step we are on now: a known one if we came back to 
   return known && places[known.key]
 }
 
-// What is on now: the open registration or the running course. It sits at the foot of the first screen, or at the top
-// of any other page, and stays under the menu once you scroll past it.
-let strip
-function now(to) {
-  strip?.stop(); strip = null
-  const e = headline(); if (!e || e.id === to.id) return null
-  const s = status(e), node = el(`<aside class="now" aria-label="Current event"><p class="now-name"><span>${s.state === 'soon' ? 'Coming next' : 'Happening now'}</span><a href="#${e.daily ? 'courses' : 'events'}-${e.id}">${e.name}</a></p></aside>`)
-  strip = cta(e); node.append(strip.node); strip.start(); return node
+// What is on now, in the menu bar itself: the open registration or the running course. Always there, on every page.
+const live = bar.querySelector('.live'); let strip, shown
+function now() {
+  const e = headline(), key = e && e.id + status(e).state
+  if (key === shown) return
+  shown = key; strip?.stop(); live.replaceChildren(); live.hidden = !e; if (!e) return
+  strip = cta(e); live.append(el(`<p class="live-name"><span>${status(e).state === 'soon' ? 'Coming next' : 'Happening now'}</span><a href="#${e.daily ? 'courses' : 'events'}-${e.id}">${e.name}</a></p>`), strip.node); strip.start()
 }
+setInterval(now, 30000)
 
 function show() {
   save()
   const to = parse(); page?.destroy(); setMenu(false)
   page = make[to.name](to.id)
-  const kept = arrive(to), top = now(to), spot = page.node.querySelector('.now-here')
-  if (top) spot ? spot.replaceWith(top) : page.node.prepend(top)
+  const kept = arrive(to); now()
   stage.replaceChildren(page.node)
   document.title = to.name === 'home' ? 'Finance and Economics Club, IIT Guwahati' : step.title + ' · FEC'
   bar.querySelectorAll('nav a').forEach((a) => { if (a.hash === '#' + (parent[to.name] || to.name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') })

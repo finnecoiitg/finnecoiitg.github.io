@@ -3,7 +3,7 @@
 // Every event, course, project and book has  v: [...]  naming its verticals: quant, capital, defi, trading, content.
 // It then shows up under those verticals by itself.
 //
-// Everywhere:  line = one sentence for the homepage slide,  about = the description on cards and pages.
+// Everywhere:  line = one sentence for the homepage,  about = the description on cards and pages.
 //
 // Events
 //   opens / closes : registration window with timezone, e.g. '2027-07-26T00:00:00+05:30', or null
@@ -16,17 +16,18 @@
 //                    bot (trading bot), merger (two companies joining), payoff (option payoff), hedge (umbrella over coins),
 //                    report (case report), auction (pixel art and hammer), candles, bell, bank, chain, people, money,
 //                    trophy, books, laptop, poster, podium, steps, rise, logo. They are built in world.js.
-//   slide          : true to show it on the homepage
+//   slide          : true to show it on the homepage (the first three)
 // The button changes by itself: Coming soon, then Register now, then View on Unstop.
 
 
 export const intro = 'We are the finance club of IIT Guwahati. Since 2014 we have taught markets from the ground up, run national competitions, and built things that trade, value and settle.'
 
-// The three figures on the homepage.
+// The figures on the homepage.
 export const summary = [
   ['8,885', 'registrations for our last four competitions'],
   ['₹5,00,000', 'in prize pools in 2026'],
   ['7', 'companies have sponsored our events'],
+  ['8', 'free courses, open to anyone'],
 ]
 // What people say, on the homepage under Events, Courses or Projects. Real words only, with the person's consent:
 //   { about: 'events', quote: 'What they said.', name: 'Full name', role: 'QuantStorm 2026, IIT Delhi' }
@@ -73,31 +74,31 @@ export const achievements = [
 // people: [['Name', 'Role'], ...] appears on the vertical's page once filled in.
 export const verticals = [
   {
-    id: 'quant', name: 'Quant', art: 'bell',
+    id: 'quant', line: 'Pricing, portfolios and simulation.', name: 'Quant', art: 'bell',
     about: 'Quant puts numbers on risk. The team prices options, builds portfolios and tests ideas on real data before trusting them. It is one of the club’s largest teams and won bronze at Inter IIT 2022.',
     work: [['Option pricing', 'Binomial trees, Black-Scholes and the Greeks'], ['Portfolio optimisation', 'Balancing return against risk across assets'], ['Simulation', 'Modelling how prices move, and how wrong a model can be']],
     people: [],
   },
   {
-    id: 'capital', name: 'Capital', art: 'bank',
+    id: 'capital', line: 'Reading companies and valuing them.', name: 'Capital', art: 'bank',
     about: 'Capital studies businesses. The team reads annual reports, values companies and decides what is worth owning. It started in 2019 and runs a student mutual fund.',
     work: [['Fundamental analysis', 'Reading a company through its statements and ratios'], ['Valuation', 'DCF models, multiples and what a business is worth'], ['Fund management', 'Investing and managing a portfolio as a team']],
     people: [],
   },
   {
-    id: 'defi', name: 'De-Fi', art: 'chain',
+    id: 'defi', line: 'Smart contracts, tokens and dApps.', name: 'De-Fi', art: 'chain',
     about: 'De-Fi builds finance without the bank in the middle. Members go from what a block is to deploying their own contracts on a test network. The team was founded in 2022.',
     work: [['Smart contracts', 'Writing and testing Solidity'], ['Tokens', 'ERC-20 coins and NFTs, built from scratch'], ['dApps', 'Front ends that talk to a deployed contract']],
     people: [],
   },
   {
-    id: 'trading', name: 'Trading', art: 'candles',
+    id: 'trading', line: 'Strategies, backtests and bots.', name: 'Trading', art: 'candles',
     about: 'Trading turns a view on the market into rules. The team designs strategies, backtests them and writes bots to run them.',
     work: [['Strategies', 'Spreads, straddles and when each one pays'], ['Backtesting', 'Checking an idea against past prices'], ['Bots', 'Code that makes a market without you']],
     people: [],
   },
   {
-    id: 'content', name: 'Content and Design', art: 'poster',
+    id: 'content', line: 'Writing, social media and design.', name: 'Content and Design', art: 'poster',
     about: 'Content and Design explains finance to everyone else. The team writes our blog, runs our Instagram and LinkedIn, and gives every event its look.',
     work: [['Writing', 'Essays on markets and the economy, on Medium'], ['Social media', 'Short, clear posts on Instagram and LinkedIn'], ['Design', 'Posters, results and everything you see around an event']],
     people: [],
@@ -168,10 +169,11 @@ export const events = [
 
 // syllabus: [['Title', 'What it covers'], ...], one per day.
 // Give a course  daily: { start, days }  and it leads the Courses page while it runs, with a
-// countdown to the next day. It also takes the strip under the menu when no registration is dated.
+// countdown to the next day. It also takes the place in the menu bar when no registration is dated.
 export const courses = [
   {
     id: 'introductory-options', name: 'Introductory Options', length: '14 days', v: ['quant', 'trading'],
+    line: 'Options from the ground up, one short lesson every morning.',
     about: 'Options from the ground up, for people with no finance background. A new day opens every morning at 9:00 with short readings and videos, and mentors answer questions on WhatsApp.',
     facts: [['Level', 'Beginner'], ['Each day', '2 or 3 topics'], ['Checkpoints', '2, in Python']],
     url: 'https://finnecoiitg.github.io/introductory-options-2026/', daily: { start: '2026-12-23T09:00:00+05:30', days: 14 },
@@ -179,6 +181,7 @@ export const courses = [
   },
   {
     id: 'profit-plus', name: 'Profit+', length: '6 days', v: ['trading'], art: 'candles',
+    line: 'A first course in trading, from how markets work to managing risk.',
     about: 'A first course in trading, for people who have never placed a trade. It goes from how markets work to managing risk and your own nerves, and ends with a strategy you present. First run in September 2026.',
     facts: [['Level', 'Beginner'], ['Ends with', 'A trading challenge']],
     url: 'https://profitplus-fec.vercel.app/',
@@ -186,6 +189,7 @@ export const courses = [
   },
   {
     id: 'fundamental-analysis-bootcamp', name: 'Fundamental Analysis Bootcamp', length: '15 days', v: ['capital'], art: 'report',
+    line: 'Read financial statements and finish with your own DCF model.',
     about: 'Known as FAB. Learn to read financial statements, judge whether a stock is worth its price, and finish by building your own DCF model. The 2026 batch ran from 23 June to 14 July, with a session by Upstox.',
     facts: [['Level', 'Beginner'], ['Quizzes', '3'], ['Ends with', 'A capstone project']],
     url: 'https://fab-2026-beta.vercel.app',
@@ -193,6 +197,7 @@ export const courses = [
   },
   {
     id: 'blockbase', name: 'BlockBase', length: '8 days', v: ['defi'],
+    line: 'From first principles to a deployed app, with your own token on the way.',
     about: 'From first principles to a working, deployed app in eight days. You write smart contracts from day three, launch your own token on day six, and build a dApp by yourself at the end.',
     facts: [['Level', 'Beginner'], ['Language', 'Solidity'], ['Ends with', 'Your own dApp']],
     url: 'https://finnecoiitg.github.io/Blockbase/',
@@ -200,6 +205,7 @@ export const courses = [
   },
   {
     id: 'corporate-finance-essentials', name: 'Corporate Finance Essentials', length: '12 days', v: ['capital'],
+    line: 'How companies raise money and choose where to spend it.',
     about: 'How companies raise money, what it costs them, and how they choose where to spend it. Twelve days of readings, from how markets work through to M&A and investment banking.',
     facts: [['Level', 'Beginner'], ['Quizzes', '2']],
     url: 'https://finnecoiitg.github.io/Corporate-Finance-Essentials/',
@@ -207,6 +213,7 @@ export const courses = [
   },
   {
     id: 'web3-unveiled', name: 'Web 3.0 Unveiled', length: '7 days', v: ['defi'],
+    line: 'A shorter first look at blockchain, Web3 and DeFi.',
     about: 'A shorter first look at blockchain, Web3 and DeFi. Set up a wallet, learn enough Solidity to be useful, and finish with a small decentralised app.',
     facts: [['Level', 'Beginner'], ['Ends with', 'A dApp project']],
     url: 'https://finnecoiitg.github.io/Web-3.0-Unveiled/',
@@ -214,12 +221,14 @@ export const courses = [
   },
   {
     id: 'valuation-project', name: 'Valuation Project', length: '5 weeks', v: ['capital'], art: 'rise',
+    line: 'Five weeks from how an IPO works to a full company valuation.',
     about: 'A guided project written by our own members. Start with how an IPO works and spend five weeks getting to a full valuation of a company.',
     facts: [['Level', 'Beginner to advanced'], ['Format', 'Project']],
     url: 'https://drive.google.com/drive/folders/18NzG6p2SeaeChCshi31d32ay3JF_gYje', syllabus: [],
   },
   {
     id: 'foundation-of-finance', name: 'Foundation of Finance', length: '12 videos', v: ['capital'], art: 'books',
+    line: 'Twelve videos for when finance is completely new to you.',
     about: 'The place to begin if finance is completely new to you. Twelve videos, each with an assignment, to take at your own pace.',
     facts: [['Level', 'Beginner'], ['Assignments', '12']],
     url: 'https://drive.google.com/drive/folders/12M1GSw5yspgTidXfbSqbTmruw6KmKkwE', syllabus: [],
@@ -230,21 +239,27 @@ const gh = 'https://github.com/finnecoiitg/'
 // demo: the small working model beside each project. monte | frontier | spread | pairs | bands | chain, or null
 export const projects = [
   { id: 'option-pricing', name: 'Monte Carlo Option Pricing', v: ['quant'], art: 'walks', demo: 'monte', tag: 'JPMC Quant Challenge, 2022',
+    line: 'Simulates thousands of futures to price an option.',
     about: 'What is an option worth when its payoff depends on the whole path of a price? Our challenge entry simulates thousands of futures with log-normal, Student-t and CIR models, then averages what each one pays.',
     url: gh + 'Derivative-Modelling---JPMC-Quant-Challenge-2022' },
   { id: 'portfolio-optimiser', name: 'Portfolio Optimiser', v: ['quant'], art: 'rise', demo: 'frontier', tag: 'Python app',
+    line: 'Finds the best return for the risk you can live with.',
     about: 'Pick your stocks and it finds the mix with the best return for the risk you can live with. Built on modern portfolio theory and CAPM.',
     url: gh + 'PortfolioOptimsation' },
   { id: 'bank-nifty-strategies', name: 'Bank Nifty Strategies', v: ['quant', 'trading'], art: 'options', demo: 'spread', tag: 'Options strategies',
+    line: 'Two options strategies, run on a month of Bank Nifty data.',
     about: 'A bull call spread and a delta-hedged short strangle, coded and run on a month of Bank Nifty futures and options data.',
     url: gh + 'Options-Course-Final-Assignment' },
   { id: 'pair-trading', name: 'Pair Trading', v: ['trading', 'quant'], art: 'market', demo: 'pairs', tag: 'HCLTech and TCS',
+    line: 'Trades the gap between two stocks that usually move together.',
     about: 'Two stocks that usually move together drift apart. Sell the one that is ahead, buy the one behind, and wait. The notebook tests bank and IT stocks to find pairs worth trading.',
     url: gh + 'Technical-Indicators' },
   { id: 'technical-indicators', name: 'Technical Indicators', v: ['trading'], art: 'crowd', demo: 'bands', tag: '22 notebooks',
+    line: 'Bollinger Bands, MACD, RSI and more, worked out from raw prices.',
     about: 'Bollinger Bands, MACD, RSI, Ichimoku, SuperTrend and more, each worked out from raw prices by members and turned into a signal.',
     url: gh + 'Technical-Indicators' },
   { id: 'blockbase-contracts', name: 'BlockBase', v: ['defi'], art: 'mint', demo: 'chain', tag: 'Solidity',
+    line: 'A voting contract, a to-do list and an ERC-20 token.',
     about: 'The contracts behind our blockchain course: a to-do list, a voting contract and an ERC-20 token, ready to deploy on a test network.',
     url: gh + 'Blockbase' },
 ]
@@ -290,7 +305,7 @@ export function status(e, now = Date.now()) {
   return { state: 'soon', label: '', button: 'Coming soon', until: null }
 }
 export const liveCourse = () => courses.find((c) => c.daily && status(c).state === 'live')
-// The strip under the menu: open registration first, then a dated opening, then the running course.
+// What the menu bar shows: open registration first, then a dated opening, then the running course.
 export function headline() {
   const all = events.map((e) => ({ e, s: status(e) })).sort((a, b) => (a.s.until || Infinity) - (b.s.until || Infinity))
   return (all.find((q) => q.s.state === 'open') || all.find((q) => q.s.state === 'soon' && q.s.until))?.e || liveCourse() || all.find((q) => q.s.state === 'soon')?.e || null
