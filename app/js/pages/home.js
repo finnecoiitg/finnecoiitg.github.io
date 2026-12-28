@@ -4,7 +4,7 @@ import { cta } from '../cta.js'
 import { label } from '../vertical.js'
 import { card, course, pictures, head, link } from '../parts.js'
 import { demo } from '../demos.js'
-import { setDay } from '../world.js'
+import { world, setDay } from '../world.js'
 import { foot } from '../foot.js'
 import { el, reduced, reveal, words, countUp } from '../util.js'
 
@@ -17,13 +17,13 @@ export function home(ctx) {
   setDay(now ? status(now).day : 14)
   const node = el(`<section class="page home">
     <div class="hero scene" data-art="logo" aria-roledescription="carousel" aria-label="The club and its past events" tabindex="0">
-      <div class="slide"></div>
+      <div class="ride" data-scrub><div class="slide"></div></div>
       <div class="hero-foot"><div class="dots">${slides.map((s) => `<button aria-label="${s.name}"><i></i></button>`).join('')}<button class="pause" aria-label="Pause slides"></button></div><div class="now"></div></div>
     </div>
-    <section class="story scene" data-still data-art="${proud[0].art}" style="--n:${proud.length}"><div class="pin">${proud.map((p) => `<div class="beat"><h2 class="${p.big.length > 12 ? 'long' : ''}">${p.big}</h2><p>${p.text}</p><small>${p.small}</small></div>`).join('')}</div></section>
-    <section class="band calm"><dl class="numbers">${facts4.map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl>
-      <div class="partners" aria-label="We have worked with ${partners.join(', ')}"><div aria-hidden="true">${[1, 2].map(() => partners.map((p) => `<span>${p}</span>`).join('')).join('')}</div></div></section>
-    <section class="pick scene" data-still data-art="${verticals[0].art}"><div><p class="kicker">Four verticals</p>
+    <section class="story scene" data-art="${proud[0].art}" style="--n:${proud.length}"><div class="pin">${proud.map((p) => `<div class="beat"><h2 class="${p.big.length > 12 ? 'long' : ''}">${p.big}</h2><p>${p.text}</p><small>${p.small}</small></div>`).join('')}</div></section>
+    <section class="friends scene" data-art="partners" data-lift="2"><div data-scrub><h2>We have worked with</h2></div><ul class="${world.solid ? 'sr' : 'plain-list'}">${partners.map(([, name, role]) => `<li>${name}${role ? `<small>${role}</small>` : ''}</li>`).join('')}</ul></section>
+    <section class="band calm"><dl class="numbers">${facts4.map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('')}</dl></section>
+    <section class="pick scene" data-art="${verticals[0].art}"><div data-scrub><p class="kicker">Four verticals</p>
       <div class="names">${verticals.map((v) => `<a href="#team-${v.id}">${v.name}</a>`).join('')}</div><div class="about"></div></div></section>
     <section class="band">${head('Events', 'Competitions, hackathons and workshops you can enter.', link('#events', 'All events'))}<ul class="rail" tabindex="0" aria-label="Events, scroll sideways">${shown.map(card).join('')}</ul></section>
     <section class="band">${head('Courses', 'Free, online, and written by members.', link('#courses', 'All courses'))}<ul class="cards three">${rest.map(course).join('')}</ul></section>
@@ -32,6 +32,8 @@ export function home(ctx) {
     ${foot()}</section>`)
   const $ = (q) => node.querySelector(q), hero = $('.hero'), box = $('.slide'), bars = [...node.querySelectorAll('.dots i')], pause = $('.pause')
   const story = $('.story'), beats = [...node.querySelectorAll('.beat')], pick = $('.pick'), names = [...node.querySelectorAll('.names a')], about = $('.about'), rail = $('.rail')
+  const tags = el('<div class="tags" aria-hidden="true"></div>'), named = Object.fromEntries(partners.map(([key, name, role]) => [key, el(`<p><b>${name}</b><span>${role}</span></p>`)]))
+  tags.append(...Object.values(named))
   let at = 0, clock = 0, paused = reduced, pics, call, swapping, seen, model, beat = -1, chosen = -1
 
   function fill(delay = 0) {
@@ -60,13 +62,14 @@ export function home(ctx) {
 
   // The story stays on screen while you scroll and changes its line and its scene.
   function tell() {
-    const r = story.getBoundingClientRect(), n = Math.max(0, Math.min(beats.length - 1, Math.floor(-r.top / (r.height / beats.length) + 0.35)))
+    const r = story.getBoundingClientRect(), x = -r.top / (r.height / beats.length) + 0.35, n = Math.max(0, Math.min(beats.length - 1, Math.floor(x)))
+    story.dataset.turn = ((0.5 - Math.max(0, Math.min(1, x - n))) * 0.7).toFixed(3) // the scene keeps turning with the scroll
     if (n === beat) return
-    const old = beats[beat]; beat = n; story.dataset.art = proud[n].art; const b = beats[n]
+    const old = beats[beat], way = n > beat ? 1 : -1; beat = n; story.dataset.art = proud[n].art; const b = beats[n]
     beats.forEach((q) => { if (q !== b && q !== old) gsap.set(q, { autoAlpha: 0 }) })
     if (reduced) { if (old) gsap.set(old, { autoAlpha: 0 }); gsap.set(b, { autoAlpha: 1, y: 0 }); return }
-    if (old) gsap.to(old, { autoAlpha: 0, y: -26, duration: 0.4, ease: 'power2.in', overwrite: true })
-    gsap.fromTo(b, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: 'expo.out', delay: old ? 0.3 : 0, overwrite: true })
+    if (old) gsap.to(old, { autoAlpha: 0, y: way * -60, duration: 0.4, ease: 'power2.in', overwrite: true })
+    gsap.fromTo(b, { autoAlpha: 0, y: way * 80 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: 'expo.out', delay: old ? 0.3 : 0, overwrite: true })
     if (/^₹?[\d,]+$/.test(proud[n].big)) countUp(b.querySelector('h2'), proud[n].big, 0.3)
   }
   function choose(n) {
@@ -86,12 +89,12 @@ export function home(ctx) {
   return {
     node,
     mount() {
-      setPause(paused); pics = pictures(node); model = demo(star.demo, $('.feature .demo'))
+      node.after(tags); world.tags(named); setPause(paused); pics = pictures(node); model = demo(star.demo, $('.feature .demo'))
       if (big) { call = cta(big); $('.now').append(el(`<a class="now-name" href="#${big.daily ? 'courses' : 'events'}-${big.id}">${big.name}</a>`), call.node); call.start() } else $('.now').remove()
       fill(0.5); gsap.ticker.add(tick); choose(0); tell(); node.addEventListener('scroll', tell, { passive: true }); addEventListener('pointermove', pull); addEventListener('pointerup', drop)
       if (!reduced) gsap.from('.hero-foot', { opacity: 0, duration: 1.4, delay: 1 })
-      seen = reveal(node, '.numbers > div, .partners, .head, .cards > li, .rail > li, .feature, .foot > *')
+      seen = reveal(node, '.friends h2, .numbers > div, .head h2, .head p, .head .more, .cards > li, .rail > li, .feature, .foot h2, .foot .btn, .foot-line'); setTimeout(() => world.ready(), 1500)
     },
-    destroy() { gsap.ticker.remove(tick); removeEventListener('pointermove', pull); removeEventListener('pointerup', drop); swapping?.kill(); pics.destroy(); model.destroy(); call?.stop(); seen?.disconnect() },
+    destroy() { world.tags({}); gsap.ticker.remove(tick); removeEventListener('pointermove', pull); removeEventListener('pointerup', drop); swapping?.kill(); pics.destroy(); model.destroy(); call?.stop(); seen?.disconnect() },
   }
 }

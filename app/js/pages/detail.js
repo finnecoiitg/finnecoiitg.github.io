@@ -23,7 +23,7 @@ const artOf = (e) => e.art || (e.daily && status(e).state === 'live' ? 'steps' :
 export const detail = (kind) => (ctx, id) => {
   const all = kind === 'event' ? events : courses, list = kind + 's'
   let e = all.find((q) => q.id === id), call, seen
-  const node = el(`<section class="page detail"><div class="lead scene" data-art="${artOf(e)}"><div class="words"></div></div><div class="rest"></div></section>`)
+  const node = el(`<section class="page detail"><div class="lead scene" data-art="${artOf(e)}"><div class="words" data-scrub></div></div><div class="rest"></div></section>`)
   if (e.daily) setDay(status(e).day)
   const lead = node.querySelector('.lead'), box = node.querySelector('.words'), rest = node.querySelector('.rest')
   function fill() {
@@ -35,7 +35,7 @@ export const detail = (kind) => (ctx, id) => {
     rest.innerHTML = (kind === 'event' ? eventParts(e) : courseParts(e)) + `<a class="next-up" href="#${list}-${next.id}"><span>Next ${kind}</span><b>${next.name}${next.year ? ' ' + next.year : ''}</b></a>` + foot()
     document.title = `${e.name} ${e.year || ''}`.trim() + ' · FEC'
     words(box.querySelector('h1'), 0.05)
-    seen = reveal(node, '.words > :not(h1), .head, .steps > li, .sides > div, .syllabus > li, .foot > *')
+    seen = reveal(node, '.words > :not(h1), .head h2, .head p, .head .filter, .sides h2, .steps > li, .sides > div, .syllabus > li, .foot h2, .foot .btn, .foot-line')
   }
   const keys = (k) => { if (k.key === 'Escape') location.hash = '#' + list }
   return {

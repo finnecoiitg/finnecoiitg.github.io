@@ -82,7 +82,7 @@ async function go() {
       gsap.to(stage, { opacity: 1, duration: reduced ? 0 : 0.6 })
     } else { // the page clears, the bars gather into the FEC mark, then fly to the next page's formation
       await gsap.to(stage, { opacity: 0, duration: reduced ? 0 : 0.3, ease: 'power2.in' })
-      world.dim(0); world.turn(0); world.show('logo', { middle: true, time: 1 })
+      world.dim(0); world.turn(0); world.lift(0); world.show('logo', { middle: true, time: 1 })
       await wait(1.15)
       mount(to)
       gsap.to(stage, { opacity: 1, duration: reduced ? 0 : 0.35 })

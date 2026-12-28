@@ -31,25 +31,32 @@ export function roller(node) {
   }
 }
 
-// Things rise into place the first time they are scrolled to.
+// Things rise into place from the side they enter: from below when you scroll down, from above when you scroll up.
+// They reset once they are off the screen, so it works every time and in both directions.
 export function reveal(root, selector) {
-  if (reduced || reveal.off) return null
+  if (reduced) return null
+  const quiet = reveal.off, parts = new Map(); let first = true
   const io = new IntersectionObserver((es) => {
-    const now = es.filter((e) => e.isIntersecting).map((e) => e.target)
-    if (!now.length) return
-    now.forEach((n) => io.unobserve(n))
-    gsap.to(now, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.07, clearProps: 'opacity,transform' })
-  }, { root, rootMargin: '0px 0px -5% 0px' })
-  root.querySelectorAll(selector).forEach((n) => { gsap.set(n, { opacity: 0, y: 36 }); io.observe(n) })
+    const come = []
+    for (const e of es) {
+      const n = e.target, at = parts.get(n)
+      if (e.isIntersecting) { if (!at.shown) { at.shown = true; if (first && quiet) put(at, 0, true); else come.push(at) } }
+      else if (at.shown || first) { at.shown = false; put(at, e.boundingClientRect.top < e.rootBounds.top ? -1 : 1) }
+    }
+    first = false
+    come.forEach((at, i) => gsap.to(at.move, at.text ? { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.06, delay: i * 0.07, overwrite: true } : { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', delay: i * 0.07, overwrite: true, clearProps: 'opacity,transform' }))
+  }, { root, rootMargin: '-3% 0px -5% 0px' })
+  const put = (at, side) => { gsap.killTweensOf(at.move); gsap.set(at.move, at.text ? { yPercent: side * 112 } : side ? { opacity: 0, y: side * 44 } : { clearProps: 'opacity,transform' }) }
+  root.querySelectorAll(selector).forEach((n) => { const text = /^H[12]$/.test(n.tagName), at = { text, move: text ? split(n) : n, shown: false }; parts.set(n, at); if (!quiet) put(at, 1); io.observe(n) })
   return io
 }
 
+const split = (node) => { node.innerHTML = node.textContent.trim().split(/\s+/).map((w) => `<span class="w"><span>${w}</span></span>`).join(' '); return node.querySelectorAll('.w > span') }
 // A heading comes up word by word from behind its own baseline.
 export function words(node, delay = 0) {
   if (reduced) return
   const text = node.textContent.trim()
-  node.innerHTML = text.split(/\s+/).map((w) => `<span class="w"><span>${w}</span></span>`).join(' ')
-  gsap.fromTo(node.querySelectorAll('.w > span'), { yPercent: 112 }, { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: 0.07, delay, onComplete: () => { node.textContent = text } })
+  gsap.fromTo(split(node), { yPercent: 112 }, { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: 0.07, delay, onComplete: () => { node.textContent = text } })
 }
 
 // A number runs up to its value. Keeps the rupee sign and Indian commas.
