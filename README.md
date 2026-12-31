@@ -10,6 +10,7 @@ Everything is in [`app/js/data.js`](app/js/data.js). Edit it on GitHub and commi
 |---|---|
 | Add an event | Copy a block in `events` |
 | Open registrations | Set `opens`, `closes` and `url`. The button and countdown follow the dates |
+| Use a photo instead of the 3D shape | Put it in `app/img/` and set `photo: ['file.webp', width, height, 'what it shows']` on the event |
 | Add winners | `results: [['Winner', 'Team name']]` on the event |
 | Add team members | `people: [['Name', 'Role']]` in `verticals` |
 | Add a course | Copy a block in `courses`. `about` is the description, `syllabus` the day-by-day list |
@@ -26,11 +27,12 @@ Every event, course, project and book has `v: [...]`, which names its verticals:
 
 ## Changing code
 
-Browsers keep files for ten minutes. After changing anything in `app/css` or `app/js` other than `data.js`, open `index.html` and replace every `?v=9` with the next number. Visitors then get the whole new set at once, never new pages with old styles.
+Browsers keep files for ten minutes. After changing anything in `app/css` or `app/js` other than `data.js`, open `index.html` and replace every `?v=10` with the next number. Visitors then get the whole new set at once, never new pages with old styles.
 
 ## Files
 
-- `app/js/world.js`: the 3D shapes. They stay still and answer the cursor. Each one is a few lines.
+- `app/js/world.js`: the 3D shapes. Each one is a few lines.
+- `app/js/motion.js`: page changes and what moves on scroll.
 - `app/js/shapes.js`: outlines of the partners' logos, which the scene turns into solid 3D symbols. Names and roles are in `partners` in `data.js`.
 - `app/js/demos.js`: the working models on the Projects page.
 - `app/js/pages/`: one file for each kind of page. `app/js/main.js` moves between them and remembers where you were on each, so Back returns to the exact spot.

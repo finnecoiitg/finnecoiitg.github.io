@@ -13,5 +13,5 @@ export function achievementsPage() {
     ${group('won', 'Won by our members')}${group('hosted', 'Winners at our events')}${group('ran', 'Our biggest events')}
     ${foot()}</section>`)
   let figs
-  return { node, mount() { figs = draw(node) }, destroy() { figs.destroy() } }
+  return { node, mount(kept) { figs = draw(node, null, !!kept) }, destroy() { figs.destroy() } }
 }

@@ -16,6 +16,7 @@
 //                    bot (trading bot), merger (two companies joining), payoff (option payoff), hedge (umbrella over coins),
 //                    report (case report), auction (pixel art and hammer), candles, bell, bank, chain, people, money,
 //                    trophy, books, laptop, poster, podium, steps, rise, logo. They are built in world.js.
+//   photo          : ['file.webp', width, height, 'what it shows'] puts a photo from app/img in place of the 3D shape
 //   slide          : true to show it on the homepage (the first three)
 // The button changes by itself: Coming soon, then Register now, then View on Unstop.
 

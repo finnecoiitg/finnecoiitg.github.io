@@ -23,9 +23,9 @@ export const detail = (kind) => (id) => {
   const all = kind === 'event' ? events : courses, list = kind + 's', e = all.find((q) => q.id === id), next = all[(all.indexOf(e) + 1) % all.length], call = cta(e)
   if (e.daily) setDay(status(e).day)
   const node = el(`<section class="page detail">
-    ${lead(artOf(e), `<h1>${e.name}</h1><div class="meta">${label(e.v)}<span>${kind === 'event' ? when(e) : e.length}</span></div><p>${e.about}</p>${facts(e.facts)}`)}
+    ${lead(artOf(e), `<h1>${e.name}</h1><div class="meta">${label(e.v)}<span>${kind === 'event' ? when(e) : e.length}</span></div><p>${e.about}</p>${facts(e.facts)}`, '', e.photo)}
     ${kind === 'event' ? eventParts(e) : courseParts(e)}
     <a class="next-up" href="#${list}-${next.id}"><span>Next ${kind}</span><b>${next.name}${next.year ? ' ' + next.year : ''}</b></a>${foot()}</section>`)
   node.querySelector('.words').append(call.node); let figs
-  return { node, title: `${e.name} ${e.year || ''}`.trim(), mount() { call.start(); figs = draw(node) }, destroy() { call.stop(); figs.destroy() } }
+  return { node, title: `${e.name} ${e.year || ''}`.trim(), mount(kept) { call.start(); figs = draw(node, null, !!kept) }, destroy() { call.stop(); figs.destroy() } }
 }

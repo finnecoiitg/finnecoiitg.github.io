@@ -1,5 +1,6 @@
 // The 3D shapes. About 300 smooth bars, the building block of the FEC logo, stand in one formation per section.
-// Nothing moves by itself: a shape is drawn once and only answers the pointer. Raw WebGL2 on one hidden canvas,
+// A shape is built bar by bar when you scroll to it, then keeps a slow life of its own and answers the pointer.
+// When a section changes its shape, every bar flies to a place in the next one. Raw WebGL2 on one hidden canvas,
 // copied into the section it belongs to, so shapes scroll exactly with the page.
 import { reduced } from './util.js'
 
@@ -355,11 +356,38 @@ const seat = (name, asp, small) => { const v = views[name], x = small || wide[na
 // One job per canvas on the page.
 const jobs = new Set(), seen = new Float32Array(MAX * F)
 const fill = (data, name, t) => { o = data; for (let i = 0; i < MAX; i++) { k = i * F; arts[name](i, t) } }
-let raf = 0, prev = 0
+// Bars change places one after another, rise a little on the way and settle. from: where they are now, or null to build from nothing.
+function fly(job, from, cam = null) {
+  const f = job.flow = { t: 0, from: new Float32Array(MAX * F), slot: Uint16Array.from({ length: MAX }, (_, i) => i), turn: new Float32Array(MAX), cam }, raw = job.raw, to = f.from
+  fill(raw, job.art, moment[job.art] ?? 5)
+  if (!from) for (let i = 0; i < MAX; i++) { const n = i * F; for (let q = 0; q < F; q++) to[n + q] = raw[n + q]; to[n + 1] -= 3; to[n + 3] = to[n + 4] = to[n + 5] = 0; f.turn[i] = max(0, min(1, raw[n] / 24 + 0.5)) * 0.7 + max(0, min(1, raw[n + 1] / 14)) * 0.5 }
+  else { // every bar is given the nearest free place in the next shape, so shapes flow into each other instead of scattering
+    to.set(from); const key = (d, i) => d[i * F] + d[i * F + 1] * 0.3 + d[i * F + 2] * 0.12, there = (d, i) => d[i * F + 3] > 0.03, all = [...Array(MAX).keys()], order = (d, list) => list.sort((a, b) => key(d, a) - key(d, b))
+    const had = order(to, all.filter((i) => there(to, i))), want = order(raw, all.filter((i) => there(raw, i))), n = min(had.length, want.length), used = new Set(), done = new Set()
+    for (let j = 0; j < n; j++) { const a = had[floor((j + 0.5) * had.length / n)], b = want[floor((j + 0.5) * want.length / n)]; f.slot[b] = a; used.add(a); done.add(b) }
+    const free = all.filter((i) => !used.has(i)); for (const b of all) if (!done.has(b)) f.slot[b] = free.pop()
+    for (let b = 0; b < MAX; b++) { const a = f.slot[b] * F, c = b * F; if (to[a + 3] <= 0.03) { for (let q = 0; q < F; q++) to[a + q] = raw[c + q]; to[a + 3] = to[a + 4] = to[a + 5] = 0 } f.turn[f.slot[b]] = max(0, min(1, (raw[c + 3] > 0.03 ? raw[c] : to[a]) / 24 + 0.5)) }
+  }
+}
+function flying(job, dt) {
+  const { from, slot, turn } = job.flow, raw = job.raw, now = job.now; job.flow.t += dt
+  for (let b = 0; b < MAX; b++) {
+    const i = slot[b], n = i * F, g = b * F, p = max(0, min(1, (job.flow.t - turn[i] * 0.55) / 1.25)), e = p * p * p * (p * (p * 6 - 15) + 10), up = sin(p * PI), gone = raw[g + 3] <= 0.03
+    for (let j = 0; j < F; j++) now[n + j] = from[n + j] + ((gone && j < 3 ? from[n + j] : raw[g + j]) - from[n + j]) * e
+    if (!gone) { now[n + 1] += up * 0.9; now[n + 2] += up * 1.1 }
+  }
+  if (job.flow.t > 2) { job.flow = null; return raw } return now
+}
+
+let raf = 0, prev = 0, slow = 0 // slow: how far behind the screen we are; past the limit, shapes rest between moves
 const wake = (job) => { if (job) job.stale = true; if (!raf) { prev = performance.now(); raf = requestAnimationFrame(frame) } }
 function frame(at) {
   raf = 0; if (!gl) return
   const dt = min(0.05, (at - prev) / 1000 || 0.016); prev = at; let more = false
+  slow = max(0, slow + (dt > 0.045 ? 1 : -0.25)); let star = null, near = 1e9 // only the shape nearest the middle of the screen lives on
+  if (!reduced && slow < 45) for (const job of jobs) if (job.live && job.seen) { const b = job.canvas.getBoundingClientRect(), d = (b.top + b.height / 2) / innerHeight - 0.5; if (abs(d) < near) { near = abs(d); star = job; job.off = d } }
+  for (const job of jobs) job.alive = job === star
+  if (star) star.stale = more = true
   let fresh = 0 // a new shape is drawn once per frame at most, so scrolling never waits for several
   for (const job of jobs) if (job.stale && job.near) { if (!job.shape && fresh++) { more = true; continue } job.stale = paint(job, dt); more ||= job.stale }
   if (more) raf = requestAnimationFrame(frame)
@@ -368,13 +396,16 @@ function frame(at) {
 function paint(job, dt) {
   const cv = job.canvas, vw = min(w, round(cv.clientWidth * dpr)), vh = min(h, round(cv.clientHeight * dpr)); if (!vw || !vh) return false
   const p = job.pointer, asp = vw / vh, e = 1 - exp(-dt * 7), v = seat(job.art, asp, job.small || phone()); let moving = 0
+  if (job.alive) { job.time += dt * 0.7; job.swing += ((job.off || 0) * 0.55 - job.swing) * e } // it turns a little as it passes up or down the screen
+  if (job.flow?.cam) { const q = min(1, job.flow.t / 1.6), k = q * q * (3 - 2 * q); for (const n of ['pitch', 'yaw', 'dist', 'ty']) v[n] = job.flow.cam[n] + (v[n] - job.flow.cam[n]) * k } job.view = v
   for (const q of ['x', 'y']) { const to = p.on ? p[q] : 0, d = (to - job.lean[q]) * e; job.lean[q] += d; moving = max(moving, abs(d)) }
   light.x = job.lean.x; light.y = job.lean.y
-  const c = { ...v, yaw: v.yaw + job.lean.x * 0.18, pitch: max(0.03, v.pitch - job.lean.y * 0.05) }, cy = cos(c.yaw), sy = sin(c.yaw), cp = cos(c.pitch), sp = sin(c.pitch), right = [cy, 0, -sy], up = [-sy * sp, cp, -cy * sp], back = [sy * cp, sp, cy * cp]
+  const c = { ...v, yaw: v.yaw + job.lean.x * 0.18 + job.swing + (reduced ? 0 : sin(job.time * 0.6) * 0.07), pitch: max(0.03, v.pitch - job.lean.y * 0.05) }, cy = cos(c.yaw), sy = sin(c.yaw), cp = cos(c.pitch), sp = sin(c.pitch), right = [cy, 0, -sy], up = [-sy * sp, cp, -cy * sp], back = [sy * cp, sp, cy * cp]
   const rx = (p.x - c.x) * c.dist * FOV * asp, ry = (p.y - c.y) * c.dist * FOV
   for (let j = 0; j < 3; j++) hand[j] = right[j] * rx + up[j] * ry + back[j] * (3 + 26 * (1 - job.glow)) + (j === 1 ? c.ty : 0)
   { const d = ((p.on ? 1 : 0) - job.glow) * e; job.glow += d; moving = max(moving, abs(d)) } if (!p.on && job.glow < 0.02) hand[0] = hand[1] = 0, hand[2] = 99
-  if (job.shape !== job.art + open) { job.shape = job.art + open; fill(job.raw, job.art, moment[job.art] ?? 5) } const raw = job.raw; seen.set(raw)
+  if (job.alive || job.shape !== job.art + open) { job.shape = job.art + open; fill(job.raw, job.art, (moment[job.art] ?? 5) + job.time) }
+  const raw = job.flow ? flying(job, job.hold ? 0 : dt) : job.raw; job.shown = raw; seen.set(raw); if (job.flow && !job.hold) moving = 1
   const small = job.art === 'logo' ? 0.4 : built[job.art] ? 0.55 : 1
   for (let i = 0; i < MAX; i++) {
     const n = i * F, x = raw[n], y = raw[n + 1] - c.ty, z = raw[n + 2], far = c.dist - (x * back[0] + y * back[1] + z * back[2]), dx = ((x * right[0] + y * right[1] + z * right[2]) / (far * FOV) + c.x * asp) - p.x * asp, dy = (x * up[0] + y * up[1] + z * up[2]) / (far * FOV) + c.y - p.y, d = sqrt(dx * dx + dy * dy) || 1
@@ -390,9 +421,10 @@ function paint(job, dt) {
       const g = set[i]; q.on = g ? 1 : 0; if (!g) return
       const [sx, sY] = spot(g[0], g[1], g[2]), dx = (p.x - sx) * asp, dy = p.y - sY, t = (job.turn[i] ||= { hot: 0, rx: 0, ry: 0 }), ease = (n, to) => { const d = (to - t[n]) * e; t[n] += d; moving = max(moving, abs(d)) }
       ease('hot', p.on ? exp(-(dx * dx + dy * dy) / 0.05) : 0); ease('ry', p.on ? max(-0.6, min(0.6, dx * 0.5)) : 0); ease('rx', p.on ? -max(-0.35, min(0.35, dy * 0.35)) : 0)
-      Object.assign(q, { x: g[0], y: g[1], z: g[2], s: g[3] * (1 + t.hot * 0.14), ry: c.yaw * 0.75 + t.ry, rx: t.rx })
+      const born = job.flow ? max(0, min(1, (job.flow.t - 0.2 - i * 0.08) / 0.8)) : 1, grow = 1 - (1 - born) ** 3, sway = reduced ? 0 : job.time + i * 1.3 // the symbols turn into place, then float
+      Object.assign(q, { on: grow, x: g[0], y: g[1] + sin(sway) * 0.16, z: g[2], s: g[3] * (0.4 + 0.6 * grow) * (1 + t.hot * 0.14), ry: c.yaw * 0.75 + t.ry + sin(sway * 0.8) * 0.16 + (1 - grow) * 2.4, rx: t.rx })
       const tag = job.tags?.[ORDER[i]]; if (!tag) return
-      const [lx, ly] = spot(g[0], g[1] - g[3] * q.tall * 0.5 - 0.5, g[2]); tag.style.left = (lx + 1) * 50 + '%'; tag.style.top = (1 - ly) * 50 + '%'; tag.hidden = false; tag.classList.toggle('hot', t.hot > 0.5)
+      const [lx, ly] = spot(g[0], g[1] - g[3] * q.tall * 0.5 - 0.5, g[2]); tag.style.left = (lx + 1) * 50 + '%'; tag.style.top = (1 - ly) * 50 + '%'; tag.hidden = false; tag.style.opacity = grow; tag.classList.toggle('hot', t.hot > 0.5)
     })
   }
   draw(seen, c, vw, vh, !!set)
@@ -401,14 +433,17 @@ function paint(job, dt) {
 }
 
 const io = new IntersectionObserver((es) => { for (const e of es) { const job = e.target.job; if (!job) continue; job.near = e.isIntersecting; if (job.near && job.stale) wake() } }, { rootMargin: '60% 0px' })
+// A shape is built when a quarter of it shows, and put away once it is off the screen, so it is built again next time.
+const eye = new IntersectionObserver((es) => { for (const e of es) { const job = e.target.job; if (!job) continue
+  if (!e.isIntersecting) { if (job.seen && !job.flow) { fly(job, null); job.hold = true } job.seen = false; if (job.flow) job.hold = true } else if (e.intersectionRatio >= 0.25) { job.seen = true; job.hold = false } wake(job) } }, { threshold: [0, 0.25] })
 const ro = new ResizeObserver((es) => { for (const e of es) if (e.target.job) wake(e.target.job) })
 // Draw a shape into a canvas. live: it answers the pointer over the given area. tags: name labels for the partners' symbols.
-export function shape(cv, { live = null, tags = null } = {}) {
-  const job = { canvas: cv, ink: cv.getContext('2d'), art: cv.dataset.art, small: cv.dataset.fit === 'middle', tags, near: false, stale: true, pointer: { x: 0, y: 0, on: false }, lean: { x: 0, y: 0 }, glow: 0, raw: new Float32Array(MAX * F), pull: new Float32Array(MAX), turn: [] }
-  cv.job = job; jobs.add(job); io.observe(cv); ro.observe(cv); if (sets[job.art]) loadLogos().then(() => wake(job)).catch(console.warn)
+export function shape(cv, { live = null, tags = null, calm = false } = {}) {
+  const job = { canvas: cv, ink: cv.getContext('2d'), art: cv.dataset.art, small: cv.dataset.fit === 'middle', tags, near: false, stale: true, pointer: { x: 0, y: 0, on: false }, lean: { x: 0, y: 0 }, glow: 0, raw: new Float32Array(MAX * F), pull: new Float32Array(MAX), turn: [], live: !!live, time: 0, swing: 0, now: new Float32Array(MAX * F), flow: null, hold: false, seen: false }
+  cv.job = job; jobs.add(job); io.observe(cv); if (live && !reduced) { if (!calm) { fly(job, null); job.hold = true } eye.observe(cv) } ro.observe(cv); if (sets[job.art]) loadLogos().then(() => wake(job)).catch(console.warn)
   const move = (e) => { if (reduced || e.pointerType === 'touch') return; const b = cv.getBoundingClientRect(); job.pointer.x = ((e.clientX - b.left) / b.width) * 2 - 1; job.pointer.y = 1 - ((e.clientY - b.top) / b.height) * 2; job.pointer.on = true; wake(job) }, out = () => { if (job.pointer.on) { job.pointer.on = false; wake(job) } }
   live?.addEventListener('pointermove', move); live?.addEventListener('pointerleave', out)
-  return { set(art) { if (job.art === art) return; job.art = art; job.pull.fill(0); wake(job) }, destroy() { jobs.delete(job); io.unobserve(cv); ro.unobserve(cv); cv.job = null } }
+  return { set(art) { if (job.art === art) return; const was = job.shown && Float32Array.from(job.shown); job.art = art; job.time = 0; job.pull.fill(0); if (was && !reduced) fly(job, was, { ...job.view }); wake(job) }, destroy() { jobs.delete(job); io.unobserve(cv); eye.unobserve(cv); ro.unobserve(cv); cv.job = null } }
 }
 export const solid = () => !!gl
 try { init() } catch (e) { gl = null; console.warn(e) }

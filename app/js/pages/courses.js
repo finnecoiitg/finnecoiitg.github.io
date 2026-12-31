@@ -19,7 +19,7 @@ export function coursesPage() {
   node.querySelector('.library .head').append(sort.node)
   return {
     node, keep: () => ({ filter: sort.now }),
-    mount(kept) { if (kept?.filter) sort.set(kept.filter); if (call) { node.querySelector('.slot').replaceWith(call.node); call.start() } figs = draw(node) },
+    mount(kept) { if (kept?.filter) sort.set(kept.filter); if (call) { node.querySelector('.slot').replaceWith(call.node); call.start() } figs = draw(node, null, !!kept) },
     destroy() { call?.stop(); figs.destroy() },
   }
 }

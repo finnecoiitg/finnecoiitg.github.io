@@ -18,7 +18,7 @@ export function projectsPage(id) {
     node, keep: () => ({ filter: sort.now }),
     mount(kept) {
       if (kept?.filter) sort.set(kept.filter)
-      projects.forEach((p, i) => p.demo && demos.push(demo(p.demo, list[i].querySelector('.demo')))); figs = draw(node)
+      projects.forEach((p, i) => p.demo && demos.push(demo(p.demo, list[i].querySelector('.demo')))); figs = draw(node, null, !!kept)
       if (id && !kept) node.querySelector('#p-' + id).scrollIntoView({ block: 'center' })
     },
     destroy() { demos.forEach((d) => d.destroy()); figs.destroy() },
