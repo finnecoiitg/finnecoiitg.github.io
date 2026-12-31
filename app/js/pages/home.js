@@ -1,8 +1,10 @@
 // Short sections, each a summary with a link to its page.
 import { events, courses, verticals, projects, posts, achievements, liveCourse, status, summary, partners, testimonials } from '../data.js'
 import { label } from '../vertical.js'
-import { draw, fig, pic, link, row, when, arrow } from '../parts.js'
+import { draw, fig, pic, link, row, when, arrow, days } from '../parts.js'
 import { solid } from '../world.js'
+import { cta } from '../cta.js'
+import { picture } from '../demos.js'
 import { foot } from '../foot.js'
 import { el, reduced } from '../util.js'
 
@@ -10,13 +12,17 @@ const section = (id, title, more, body) => `<section class="sec" id="s-${id}"><d
 const said = (id) => { const list = testimonials.filter((t) => t.about === id).slice(0, 3); return list.length ? `<div class="saids">${list.map((t) => `<figure class="said"><blockquote>${t.quote}</blockquote><figcaption><b>${t.name}</b>${t.role ? `<span>${t.role}</span>` : ''}</figcaption></figure>`).join('')}</div>` : '' }
 const rows = (list) => `<ul class="rows">${list.join('')}</ul>`
 
+// The running course: how far it is, today's lesson, and a countdown to the next.
+const running = (c) => { const { day } = status(c), today = c.syllabus[day - 1]; return `<div class="run"><div class="run-now"><p class="kicker">${day ? `Running now, day ${day} of ${c.daily.days}` : 'Starting soon'}</p><h3><a href="#courses-${c.id}">${c.name}</a></h3>${days(c)}${today ? `<p class="lesson"><span>Today</span><b>${today[0]}</b>${today[1]}</p>` : ''}<div class="slot"></div></div>` }
+const brief = (c) => `<li><a class="brief" href="#courses-${c.id}"><div><h3>${c.name}</h3><p>${c.line}</p></div><span>${c.length}</span>${arrow}</a></li>`
+
 export function home() {
   const now = liveCourse(), taught = [...(now ? [now] : []), ...courses.filter((c) => c !== now)].slice(0, 4), won = achievements.filter((a) => a.group === 'won').slice(0, 3)
   const parts = [
-    ['verticals', 'Verticals', link('#team', 'Meet the team'), `<ul class="mods">${verticals.map((v) => `<li><a href="#team-${v.id}"><h3>${v.name}</h3><p>${v.line}</p>${arrow}</a></li>`).join('')}</ul>`],
-    ['events', 'Events', link('#events', 'Explore events'), `<ul class="shots">${events.filter((e) => e.slide).slice(0, 3).map((e) => `<li><a href="#events-${e.id}">${pic(e)}<div class="shot-words"><div class="meta">${label(e.v)}</div><h3>${e.name}</h3><p>${e.line}</p><small>${when(e)}</small></div></a></li>`).join('')}</ul>${said('events')}`],
-    ['courses', 'Courses', link('#courses', 'Explore courses'), rows(taught.map((c) => row('#courses-' + c.id, c.name, label(c.v), c.line, c === now ? `<b>Day ${status(c).day} of ${c.daily.days}</b>` : c.length))) + said('courses')],
-    ['projects', 'Projects', link('#projects', 'Explore projects'), rows(projects.slice(0, 4).map((p) => row('#projects-' + p.id, p.name, label(p.v), p.line, p.tag))) + said('projects')],
+    ['verticals', 'Verticals', link('#team', 'Meet the team'), `<div class="pick scene">${fig(verticals[0].art)}<ul>${verticals.map((v, i) => `<li><a${i ? '' : ' class="on"'} data-art="${v.art}" href="#team-${v.id}"><h3>${v.name}</h3><p>${v.line}</p>${arrow}</a></li>`).join('')}</ul></div>`],
+    ['events', 'Events', link('#events', 'Explore events'), `<ul class="shots">${events.filter((e) => e.slide).slice(0, 3).map((e, i) => `<li><a${i ? '' : ' class="scene"'} href="#events-${e.id}">${pic(e)}<div class="shot-words"><div class="meta">${label(e.v)}</div><h3>${e.name}</h3><p>${e.line}</p><small>${when(e)}</small></div></a></li>`).join('')}</ul>${said('events')}`],
+    ['courses', 'Courses', link('#courses', 'Explore courses'), (now ? running(now) + `<ul class="briefs">${taught.slice(1).map(brief).join('')}</ul></div>` : rows(taught.map((c) => row('#courses-' + c.id, c.name, label(c.v), c.line, c.length)))) + said('courses')],
+    ['projects', 'Projects', link('#projects', 'Explore projects'), `<ul class="plots">${projects.filter((p) => p.demo && p.demo !== 'chain').slice(0, 4).map((p) => `<li><a href="#projects-${p.id}"><canvas data-plot="${p.demo}" aria-hidden="true"></canvas><h3>${p.name}</h3><p>${p.line}</p>${label(p.v)}</a></li>`).join('')}</ul>` + said('projects')],
     ['achievements', 'Achievements', link('#achievements', 'See the proof'), `<ul class="medals">${won.map((a) => `<li><b>${a.rank}</b><h3>${a.name}</h3><p>${a.year}</p></li>`).join('')}</ul>`],
     ['writing', 'Writing', link('https://feciitg.medium.com/', 'All posts'), rows(posts.slice(0, 3).map((p) => row(p.url, p.name, '', '', p.date)))],
     ['sponsors', 'Past sponsors', '', `<div class="friends scene">${solid() ? fig('partners') : ''}<div class="tags" aria-hidden="true"></div></div><ul class="${solid() ? 'sr' : 'plain-list'}">${partners.map(([, name, role]) => `<li>${name}<small>${role}</small></li>`).join('')}</ul>`],
@@ -37,6 +43,11 @@ export function home() {
     at = (at + 1) % acts.length; const a = acts[at]; figs.of(node.querySelector('.hero .fig')).set(a.art); note.hidden = !a.id; if (a.id) { note.href = '#events-' + a.id; note.innerHTML = `${a.name} ${a.year}`.trim() + arrow }
   }
   hold?.addEventListener('click', () => { off = !off; hold.classList.toggle('off', off); hold.setAttribute('aria-label', off ? 'Play the shapes' : 'Pause the shapes') })
-  let figs
-  return { node, mount(kept) { figs = draw(node, tags, !!kept); if (cap) timer = setInterval(turn, 5500) }, destroy() { clearInterval(timer); figs.destroy() } }
+  // The verticals: the shape follows the name you point at. Touch screens have no pointer, so there it goes through them by itself.
+  const picks = [...node.querySelectorAll('.pick a')], stand = node.querySelector('.pick .fig'); let spin, plots = [], figs
+  const choose = (a) => { if (a.classList.contains('on')) return; picks.forEach((q) => q.classList.toggle('on', q === a)); figs.of(stand).set(a.dataset.art) }
+  picks.forEach((a) => { a.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && choose(a)); a.addEventListener('focus', () => choose(a)) })
+  const next = () => { const b = stand.getBoundingClientRect(); if (!document.hidden && b.bottom > 150 && b.top < innerHeight) choose(picks[(picks.findIndex((q) => q.classList.contains('on')) + 1) % picks.length]) }
+  const call = now && cta(now); if (call) node.querySelector('.slot').replaceWith(call.node)
+  return { node, mount(kept) { figs = draw(node, tags, !!kept); call?.start(); plots = [...node.querySelectorAll('[data-plot]')].map((cv) => picture(cv.dataset.plot, cv)); if (!reduced && matchMedia('(hover: none)').matches) spin = setInterval(next, 3600); if (cap) timer = setInterval(turn, 5500) }, destroy() { clearInterval(timer); clearInterval(spin); call?.stop(); plots.forEach((p) => p.destroy()); figs.destroy() } }
 }

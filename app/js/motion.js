@@ -23,7 +23,7 @@ export async function enter(soft, back) {
 }
 
 /* ---- On scroll: things come in from the side you are scrolling towards, in both directions. ---- */
-const RISE = '.words > :not(h1), .sec-head .more, .jump li, .stats > div, .mods > li, .shots > li, .rows > li, .medals > li, .saids > *, .head > :not(div), .head p, .cards > li, .wins > li, .works > li, .work > li, .steps > li, .sides > div, .syllabus > li, .numbers > div, .next-up, .foot-call p, .foot-call .btn, .foot-end > *'
+const RISE = '.words > :not(h1), .sec-head .more, .jump li, .stats > div, .pick li, .run-now > *, .briefs > li, .plots > li, .shots > li, .rows > li, .medals > li, .saids > *, .head > :not(div), .head p, .cards > li, .wins > li, .works > li, .work > li, .steps > li, .sides > div, .syllabus > li, .numbers > div, .next-up, .foot-call p, .foot-call .btn, .foot-bars, .days, .foot-end > *'
 const TEXT = '.words h1, .sec-head h2, .head h2, .foot-call h2', LINE = '.sec-head'
 const split = (h) => { h.innerHTML = h.innerHTML.split(/<br>/).map((l) => l.trim().split(/\s+/).map((w) => `<span class="wd"><b>${w}</b></span>`).join(' ')).join('<br>'); h.querySelectorAll('.wd b').forEach((b, i) => b.style.setProperty('--i', i)) }
 function count(dd) { // a figure runs up to its value, once

@@ -443,7 +443,7 @@ export function shape(cv, { live = null, tags = null, calm = false } = {}) {
   cv.job = job; jobs.add(job); io.observe(cv); if (live && !reduced) { if (!calm) { fly(job, null); job.hold = true } eye.observe(cv) } ro.observe(cv); if (sets[job.art]) loadLogos().then(() => wake(job)).catch(console.warn)
   const move = (e) => { if (reduced || e.pointerType === 'touch') return; const b = cv.getBoundingClientRect(); job.pointer.x = ((e.clientX - b.left) / b.width) * 2 - 1; job.pointer.y = 1 - ((e.clientY - b.top) / b.height) * 2; job.pointer.on = true; wake(job) }, out = () => { if (job.pointer.on) { job.pointer.on = false; wake(job) } }
   live?.addEventListener('pointermove', move); live?.addEventListener('pointerleave', out)
-  return { set(art) { if (job.art === art) return; const was = job.shown && Float32Array.from(job.shown); job.art = art; job.time = 0; job.pull.fill(0); if (was && !reduced) fly(job, was, { ...job.view }); wake(job) }, destroy() { jobs.delete(job); io.unobserve(cv); eye.unobserve(cv); ro.unobserve(cv); cv.job = null } }
+  return { set(art) { if (job.art === art) return; const was = job.shown && Float32Array.from(job.shown); job.art = art; job.time = 0; job.pull.fill(0); if (was && !reduced) fly(job, was, { ...job.view }); if (sets[art]) loadLogos().then(() => wake(job)).catch(console.warn); wake(job) }, destroy() { jobs.delete(job); io.unobserve(cv); eye.unobserve(cv); ro.unobserve(cv); cv.job = null } }
 }
 export const solid = () => !!gl
 try { init() } catch (e) { gl = null; console.warn(e) }

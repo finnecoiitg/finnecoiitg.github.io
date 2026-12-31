@@ -56,20 +56,20 @@ export const partners = [
 ]
 
 // won: by our members. hosted: at our events. ran: events themselves.
-// img: a file in app/img with its width and height, or leave it out. link: where anyone can check it.
+// img: a file in app/img with its width and height, or leave it out and name a 3D shape in art. link: where anyone can check it.
 const li = 'https://www.linkedin.com/posts/', mna = li + 'finance-and-economics-club-iitg_mnanalyse2026-financeandeconomicsclub-activity-7498645985670299648-x6I2'
 export const achievements = [
   { group: 'won', rank: 'Gold', name: 'Inter IIT Tech Meet', year: '2023', text: 'First among 19 IITs in the QuantInsti problem on price-action trading in Indian equities, as announced by the club.',
     img: ['inter-iit-2023-report.webp', 799, 1130, 'First page of the team’s report on price-action trading'], link: [li + 'harshkatara_this-a-moment-of-celebration-for-me-and-my-activity-7030806130142420992-zayW', 'Announcement on LinkedIn'] },
   { group: 'won', rank: '5th in the world', name: 'Creative Shock', year: '2022', text: 'The best finish by an IIT Guwahati team in this social business competition. Rethyam Gupta, Himank Gupta, Shashwat Pandey and Khushi Tongia.',
     img: ['creative-shock-2022.webp', 900, 887, 'Creative Shock, social business conference'], link: [li + 'finance-and-economics-club-iitg_business-opportunity-team-activity-6993309005100003329-aeeE', 'Announcement on LinkedIn'] },
-  { group: 'won', rank: 'Bronze', name: 'Inter IIT Tech Meet', year: '2022', text: 'Won by the Quant team.', link: ['https://github.com/finnecoiitg/finnecoiitg.github.io/blob/88da1705abedbed147290e1fcaf115d4e8baf2e6/teams.html', 'Club website, December 2022'] },
+  { group: 'won', rank: 'Bronze', name: 'Inter IIT Tech Meet', year: '2022', text: 'Won by the Quant team.', art: 'bell', link: ['https://github.com/finnecoiitg/finnecoiitg.github.io/blob/88da1705abedbed147290e1fcaf115d4e8baf2e6/teams.html', 'Club website, December 2022'] },
   { group: 'hosted', rank: 'Winners', name: 'MnAnalyse', year: '2026', text: 'Team Marvel won: Bhumi Malhotra, Arya Asthana, Jahnavi Singh and Divya Gupta. Provider came second, Pain and Company third.',
     img: ['mnanalyse-2026-results.webp', 900, 1125, 'MnAnalyse 2026 results poster'], link: [mna, 'Results on LinkedIn'] },
-  { group: 'hosted', rank: 'Second place', name: 'Options Hackathon', year: '2026', text: 'Team Last Commit from Nirma University: Preetansh Devpura, Aditya Jain, Vraj Talati and Jenil Paghdar.', link: ['https://cse.nirmauni.ac.in/?p=14513', 'Nirma University’s report'] },
+  { group: 'hosted', rank: 'Second place', name: 'Options Hackathon', year: '2026', text: 'Team Last Commit from Nirma University: Preetansh Devpura, Aditya Jain, Vraj Talati and Jenil Paghdar.', art: 'hedge', link: ['https://cse.nirmauni.ac.in/?p=14513', 'Nirma University’s report'] },
   { group: 'ran', rank: '2,118 registered', name: 'QuantStorm', year: '2026', text: 'Run with the quant clubs of IIT Delhi and IIT Bombay. Jane Street and Optiver were title sponsors.',
     img: ['quantstorm-2026.webp', 900, 1125, 'QuantStorm 2026 poster with its sponsors'], link: ['https://unstop.com/hackathons/quantstorm-iit-guwahati-1733840', 'Listing on Unstop'] },
-  { group: 'ran', rank: '3,075 registered', name: 'MnAnalyse', year: '2025', text: 'Our biggest event so far by registrations.', link: ['https://unstop.com/competitions/mnanalyse-2025-premier-mergers-acquisitions-case-competition-iit-guwahati-1528026', 'Listing on Unstop'] },
+  { group: 'ran', rank: '3,075 registered', name: 'MnAnalyse', year: '2025', text: 'Our biggest event so far by registrations.', art: 'report', link: ['https://unstop.com/competitions/mnanalyse-2025-premier-mergers-acquisitions-case-competition-iit-guwahati-1528026', 'Listing on Unstop'] },
 ]
 
 // people: [['Name', 'Role'], ...] appears on the vertical's page once filled in.

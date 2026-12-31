@@ -27,7 +27,7 @@ Every event, course, project and book has `v: [...]`, which names its verticals:
 
 ## Changing code
 
-Browsers keep files for ten minutes. After changing anything in `app/css` or `app/js` other than `data.js`, open `index.html` and replace every `?v=10` with the next number. Visitors then get the whole new set at once, never new pages with old styles.
+Browsers keep files for ten minutes. After changing anything in `app/css` or `app/js` other than `data.js`, open `index.html` and replace every `?v=11` with the next number. Visitors then get the whole new set at once, never new pages with old styles.
 
 ## Files
 
