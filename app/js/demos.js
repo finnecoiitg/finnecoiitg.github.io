@@ -119,6 +119,19 @@ function chain(host) {
   return { destroy() {} }
 }
 
+// Only the picture of a model, for the homepage. Worked out when it comes near the screen.
+export function picture(kind, cv) {
+  const at = {}; el(`<div>${kinds[kind].controls}</div>`).querySelectorAll('input').forEach((i) => { at[i.id.slice(2)] = +i.value })
+  const x = cv.getContext('2d'), m = kinds[kind].make((id) => at[id]); let near = false, steps = { frontier: 60, bands: 0 }[kind] ?? 120
+  const draw = () => {
+    const r = min(devicePixelRatio, 2), w = cv.clientWidth, h = cv.clientHeight; if (!near || !w) return
+    cv.width = w * r; cv.height = h * r; x.setTransform(r / 1.5, 0, 0, r / 1.5, 0, 0); x.fillText = nothing // drawn as if larger, without its labels
+    for (; steps > 0; steps--) m.draw(blank, w * 1.5, h * 1.5, 0.05); m.draw(x, w * 1.5, h * 1.5, 0.05)
+  }
+  const ro = new ResizeObserver(draw), io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !near) { near = true; draw() } }, { rootMargin: '300px' }); ro.observe(cv); io.observe(cv)
+  return { destroy() { ro.disconnect(); io.disconnect() } }
+}
+
 const nothing = () => {}, blank = new Proxy({}, { get: () => nothing, set: () => true }) // steps nobody sees are worked out but not drawn
 export function demo(kind, host) {
   if (kind === 'chain') return chain(host)

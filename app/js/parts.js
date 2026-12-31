@@ -1,5 +1,5 @@
 // The pieces shared between pages.
-import { status } from './data.js'
+import { status, verticals } from './data.js'
 import { label } from './vertical.js'
 import { shape } from './world.js'
 
@@ -14,6 +14,17 @@ const img = (p, lazy = '') => `<img src="./app/img/${p[0]}" width="${p[1]}" heig
 // Words on the left; on the right a 3D shape that answers the cursor, or a photo if there is one.
 export const lead = (art, words, more = '', photo) => `<div class="lead scene ${more}">${photo ? `<div class="photo">${img(photo)}</div>` : fig(art)}<div class="words">${words}</div></div>`
 export const pic = (e, inside = '') => `<div class="pic${e.photo ? ' has-photo' : ''}">${e.photo ? img(e.photo, ' loading="lazy"') : `<canvas data-art="${e.art}" data-fit="middle" aria-hidden="true"></canvas>`}${inside}</div>`
+
+// One shape beside several texts. It stays in view and turns into the shape of the text you have reached, in both directions.
+export const story = (list) => `<section class="story scene"><div class="story-fig">${fig(list[0][0])}</div><div>${list.map(([art, words]) => `<div class="story-row" data-art="${art}"><div class="words">${words}</div></div>`).join('')}</div></section>`
+export function follow(node, figs) {
+  const rows = [...node.querySelectorAll('.story-row')], cv = node.querySelector('.story .fig'), line = matchMedia('(max-width: 899px)').matches ? 68 : 52
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; rows.forEach((r) => r.classList.toggle('on', r === e.target)); figs.of(cv).set(e.target.dataset.art) }), { rootMargin: `-${line}% 0px -${99 - line}% 0px` })
+  rows[0].classList.add('on'); rows.forEach((r) => io.observe(r)); return () => io.disconnect()
+}
+// The days of a running course as bars: done, today, still to come.
+export const days = (c) => { const { day } = status(c), n = c.daily.days; return `<div class="days" role="img" aria-label="Day ${day} of ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i + 1 < day ? 'done' : i + 1 === day ? 'today' : ''}" style="--n:${i / (n - 1)}"></i>`).join('')}</div>` }
+export const artOf = (e) => e.art || (e.daily && status(e).state === 'live' ? 'steps' : verticals.find((v) => v.id === e.v[0]).art)
 
 // v: the verticals to name. A vertical's own page passes only itself.
 export const card = (e, v = e.v) => { const live = status(e).state !== 'closed'; return `<li data-v="${e.v.join(' ')}"><a class="card" href="#events-${e.id}">
