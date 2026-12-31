@@ -10,5 +10,5 @@ export function about() {
     ${proud.map((p) => lead(p.art, `<h2>${p.big}</h2><p class="say">${p.text}</p><p class="small">${p.small}</p>${p.link ? link(...p.link) : ''}`, 'half')).join('')}
     ${foot()}</section>`)
   let figs
-  return { node, mount() { figs = draw(node) }, destroy() { figs.destroy() } }
+  return { node, mount(kept) { figs = draw(node, null, !!kept) }, destroy() { figs.destroy() } }
 }

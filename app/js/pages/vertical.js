@@ -18,5 +18,5 @@ export function vertical(id) {
     ${pr.length ? `<section class="band">${head('Projects', 'Each has a small model you can play with.')}<ul class="cards three">${pr.map((p) => tile('#projects-' + p.id, p.name, p.tag)).join('')}</ul></section>` : ''}
     ${foot()}</section>`)
   let figs
-  return { node, title: v.name, mount() { figs = draw(node) }, destroy() { figs.destroy() } }
+  return { node, title: v.name, mount(kept) { figs = draw(node, null, !!kept) }, destroy() { figs.destroy() } }
 }

@@ -3,7 +3,8 @@ import { markSVG } from './logo.js'
 import { solid } from './world.js'
 import { cta } from './cta.js'
 import { glide } from './glide.js'
-import { el } from './util.js'
+import { el, reduced } from './util.js'
+import { leave, enter, reveal } from './motion.js'
 import { home } from './pages/home.js'
 import { about } from './pages/about.js'
 import { achievementsPage } from './pages/achievements.js'
@@ -56,8 +57,9 @@ function now() {
 }
 setInterval(now, 30000)
 
-function show() {
-  save()
+let hide, was
+function show(delay = 0) {
+  hide?.()
   const to = parse(); page?.destroy(); setMenu(false)
   page = make[to.name](to.id)
   const kept = arrive(to); now()
@@ -66,16 +68,31 @@ function show() {
   bar.querySelectorAll('nav a').forEach((a) => { if (a.hash === '#' + (parent[to.name] || to.name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') })
   const up = parent[to.name]
   back.hidden = !step.depth && !up; back.href = '#' + (up || 'home'); back.title = 'Back to ' + (step.depth ? step.from : titles[up])
-  scrollTo(0, 0); page.mount(kept)
+  was = to.name; mark(); scrollTo(0, 0); page.mount(kept)
   if (kept) { scrollTo(0, kept.y); document.fonts.ready.then(() => { if (Math.abs(scrollY - kept.y) > 2 && !show.moved) scrollTo(0, kept.y) }) }
+  hide = reveal(page.node, { quiet: !!kept, delay })
 }
 
+let busy = false, again = false
+async function go() { // the old page leaves, the new one comes in; if the address changes meanwhile, go again
+  if (busy) { again = true; return }
+  busy = true; setMenu(false)
+  try { do {
+    save(); again = false; // the spot is kept as it was at the click, whatever moves during the sweep
+    const to = parse().name, soft = to === was || parent[to] === was || parent[was] === to, home = (history.state?.depth ?? Infinity) < step.depth
+    await leave(soft, home); show(soft ? 60 : 260); await enter(soft, home)
+  } while (again) } finally { busy = false }
+}
+const here = bar.querySelector('.here') // the line under the current page's link slides across
+const mark = () => { const a = bar.querySelector('nav a[aria-current]'); if (a) { here.style.width = a.offsetWidth + 'px'; here.style.translate = `${a.offsetLeft}px 0` } }
+addEventListener('resize', mark); document.fonts.ready.then(mark)
+
 back.addEventListener('click', (e) => { if (step.depth && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); history.back() } })
-document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#"]'); if (a && a !== back && a.hash === (location.hash || '#home')) { e.preventDefault(); setMenu(false); scrollTo(0, 0) } }) // already here: go to the top
+document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="#"]'); if (a && a !== back && a.hash === (location.hash || '#home')) { e.preventDefault(); setMenu(false); scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }) } }) // already here: go to the top
 const setMenu = (on) => { document.body.classList.toggle('menu-open', on); menu.setAttribute('aria-expanded', on); menu.textContent = on ? 'Close' : 'Menu' }
 menu.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')))
 addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false) })
 for (const t of ['wheel', 'touchstart', 'keydown']) addEventListener(t, () => { show.moved = true }, { passive: true, once: true })
-addEventListener('hashchange', show); addEventListener('pagehide', save)
+addEventListener('hashchange', go); addEventListener('pagehide', save)
 
 glide(); show()
